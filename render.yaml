@@ -60,12 +60,10 @@ services:
   - type: web
     name: hasta-backend
     runtime: docker
-    plan: starter   # background/API services aren't available on the free
-                     # plan's persistent-connection tier the way this app
-                     # needs (WebSocket-free but long DB connections); a free
-                     # web service also spins down after 15 min idle, which
-                     # is fine for casual testing if you'd rather save cost —
-                     # just change this to `free` and expect ~1 min cold starts.
+    plan: free      # No payment method required at this tier. Spins down
+                     # after 15 min idle and takes ~1 min to wake back up on
+                     # the next request — fine for testing, switch to
+                     # `starter` (paid, no spin-down) once you're past that.
     dockerfilePath: backend/Dockerfile
     dockerContext: backend
     healthCheckPath: /health

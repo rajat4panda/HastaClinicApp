@@ -1,0 +1,227 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  HASTA — Render Blueprint
+#
+#  Deploys: Postgres · Key Value (Redis-compatible) · FastAPI backend ·
+#  React static frontend. The 3 Celery services (worker / dispatcher / beat)
+#  are included but commented OUT — see the note above them before enabling.
+#
+#  USE THIS FILE:
+#    1. Commit this file + backend/render/entrypoint.sh to your repo, push to
+#       GitHub (Render deploys from a connected Git repo).
+#    2. Render Dashboard → New → Blueprint → select the repo → Apply.
+#    3. You'll be prompted for a couple of "sync: false" style manual values
+#       (there are none required to boot — see the notes near STORAGE_BACKEND
+#       and the Zoho/WABA/Razorpay section below for optional ones).
+#    4. First deploy runs `alembic upgrade head` automatically before the API
+#       starts (via preDeployCommand).
+#
+#  KNOWN SIMPLIFICATIONS vs. local docker-compose (read before relying on this
+#  for anything beyond a first test deploy):
+#    - STORAGE_BACKEND=local means uploaded files (profile photos, consent
+#      PDFs, clinical photos) live on the backend container's own ephemeral
+#      disk and are LOST on every redeploy/restart. Fine for a quick test;
+#      for anything real, either attach a Render persistent disk (see the
+#      commented `disk:` block on hasta-backend) or switch to
+#      STORAGE_BACKEND=s3 (the app already supports this — see app/
+#      integrations/storage.py — set S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID,
+#      S3_SECRET_ACCESS_KEY, S3_ENDPOINT_URL as needed for your bucket).
+#    - REDIS_URL / CELERY_BROKER_URL / CELERY_RESULT_BACKEND all point at the
+#      same Render Key Value instance (db 0). Locally these use separate
+#      Redis DB indices (0/1/2) — Render's managed Redis doesn't expose
+#      multiple DB indices the same way, so everything shares db 0 here.
+#      Low risk in practice (the app namespaces its own keys) but worth
+#      knowing if you're debugging cache/queue behavior.
+#    - Nginx (rate limiting, the /uploads static route, webhook routing) is
+#      NOT deployed here — each Render service gets its own public URL and
+#      TLS automatically, so the reverse proxy isn't needed. The backend's
+#      own slowapi rate limiter (app/core/limiter.py) still applies. If you
+#      register WhatsApp/Razorpay webhooks, point them at the backend's own
+#      onrender.com URL, not a proxy.
+# ─────────────────────────────────────────────────────────────────────────────
+
+databases:
+  - name: hasta-db
+    databaseName: hasta
+    user: hasta_user
+    plan: free   # NOTE: free Render Postgres instances are deleted 30 days
+                 # after creation (14-day grace period to upgrade first).
+                 # Fine for testing; bump to a paid plan before relying on it.
+
+services:
+  # ── Redis-compatible cache / Celery broker ──────────────────────────────────
+  - type: keyvalue
+    name: hasta-redis
+    plan: free   # NOTE: free Key Value data is not persisted across restarts.
+    ipAllowList:
+      - source: 0.0.0.0/0
+        description: allow all — tighten once you know your access pattern
+
+  # ── FastAPI backend ──────────────────────────────────────────────────────────
+  - type: web
+    name: hasta-backend
+    runtime: docker
+    plan: starter   # background/API services aren't available on the free
+                     # plan's persistent-connection tier the way this app
+                     # needs (WebSocket-free but long DB connections); a free
+                     # web service also spins down after 15 min idle, which
+                     # is fine for casual testing if you'd rather save cost —
+                     # just change this to `free` and expect ~1 min cold starts.
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    healthCheckPath: /health
+    # Runs once before each deploy, with the same env vars as the service.
+    preDeployCommand: sh render/entrypoint.sh alembic upgrade head
+    dockerCommand: sh render/entrypoint.sh uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --access-log --log-level info
+    envVars:
+      - fromGroup: hasta-secrets
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hasta-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: hasta-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: hasta-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: hasta-redis
+          property: connectionString
+      - key: CORS_ORIGINS
+        # Update this if Render assigns hasta-frontend a different subdomain
+        # (it will, if the name "hasta-frontend" is already taken workspace-
+        # wide — check the frontend service's URL after its first deploy).
+        value: https://hasta-frontend.onrender.com
+    # Uncomment to persist uploaded files across restarts/redeploys instead
+    # of switching to S3 (works only while this service runs as 1 instance):
+    # disk:
+    #   name: hasta-uploads
+    #   mountPath: /app/uploads
+    #   sizeGB: 5
+
+  # ── React frontend (static build) ────────────────────────────────────────────
+  - type: web
+    name: hasta-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        # Update this if Render assigns hasta-backend a different subdomain.
+        value: https://hasta-backend.onrender.com/api/v1
+
+  # ═════════════════════════════════════════════════════════════════════════
+  # Celery services — commented out by default.
+  #
+  # Render has no free plan for background workers, so each one you enable
+  # bills from the Starter tier up. The core app (booking, billing, patients,
+  # clinical notes, POS, inventory) works fully without these — you only need
+  # them to test async features: WhatsApp reminders, Zoho Books sync, invoice/
+  # consent PDF generation, marketing automation, no-show fee processing, etc.
+  #
+  # To enable: uncomment, push, and redeploy the Blueprint. All three reuse
+  # the same Docker image as hasta-backend (dockerfilePath/dockerContext) —
+  # only the dockerCommand differs, matching docker-compose.yml's commands.
+  # ═════════════════════════════════════════════════════════════════════════
+
+  # - type: worker
+  #   name: hasta-celery-worker
+  #   runtime: docker
+  #   plan: starter
+  #   dockerfilePath: backend/Dockerfile
+  #   dockerContext: backend
+  #   dockerCommand: sh render/entrypoint.sh celery -A app.worker.celery_app worker --loglevel=info --concurrency=4 --queues=default,reminders,zoho_sync,pdf_gen,payments --hostname=worker@%h --max-tasks-per-child=200
+  #   envVars:
+  #     - fromGroup: hasta-secrets
+  #     - key: DATABASE_URL
+  #       fromDatabase:
+  #         name: hasta-db
+  #         property: connectionString
+  #     - key: REDIS_URL
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+  #     - key: CELERY_BROKER_URL
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+  #     - key: CELERY_RESULT_BACKEND
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+
+  # - type: worker
+  #   name: hasta-celery-dispatcher
+  #   runtime: docker
+  #   plan: starter
+  #   dockerfilePath: backend/Dockerfile
+  #   dockerContext: backend
+  #   # Long-running dispatcher — keep at 1 instance (see docker-compose.yml
+  #   # comment: the cluster-wide single-flight lock assumes exactly one).
+  #   dockerCommand: sh render/entrypoint.sh celery -A app.worker.celery_app worker --loglevel=info --concurrency=1 --queues=dispatcher --hostname=dispatcher@%h
+  #   envVars:
+  #     - fromGroup: hasta-secrets
+  #     - key: DATABASE_URL
+  #       fromDatabase:
+  #         name: hasta-db
+  #         property: connectionString
+  #     - key: REDIS_URL
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+  #     - key: CELERY_BROKER_URL
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+  #     - key: CELERY_RESULT_BACKEND
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+
+  # - type: worker
+  #   name: hasta-celery-beat
+  #   runtime: docker
+  #   plan: starter
+  #   dockerfilePath: backend/Dockerfile
+  #   dockerContext: backend
+  #   dockerCommand: sh render/entrypoint.sh celery -A app.worker.celery_app beat --loglevel=info --schedule=/tmp/celerybeat-schedule
+  #   envVars:
+  #     - fromGroup: hasta-secrets
+  #     - key: DATABASE_URL
+  #       fromDatabase:
+  #         name: hasta-db
+  #         property: connectionString
+  #     - key: REDIS_URL
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+  #     - key: CELERY_BROKER_URL
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+  #     - key: CELERY_RESULT_BACKEND
+  #       fromService: { type: keyvalue, name: hasta-redis, property: connectionString }
+
+# ── Shared, non-secret-reference config ─────────────────────────────────────
+# fromDatabase/fromService can't live in a group (Render restriction), which
+# is why DATABASE_URL/REDIS_URL etc. are repeated on each service above.
+# sync:false also isn't allowed inside a group — that's why Zoho/WABA/
+# Razorpay credentials aren't wired up here at all. They're optional (the app
+# boots fine with them empty); add them per-service in the Render dashboard
+# under Environment when you're ready to test those integrations.
+envVarGroups:
+  - name: hasta-secrets
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: STORAGE_BACKEND
+        value: local
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CUSTOMER_JWT_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY_PRIMARY
+        # Fernet needs a 32-byte value, base64-encoded — Render's generated
+        # value matches that shape. If the app logs a Fernet key error on
+        # first boot, generate one yourself and paste it in manually instead:
+        #   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+        generateValue: true

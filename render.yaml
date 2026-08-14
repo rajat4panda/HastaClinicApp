@@ -68,10 +68,12 @@ services:
     dockerfilePath: backend/Dockerfile
     dockerContext: backend
     healthCheckPath: /health
-    # Free-tier web services don't support preDeployCommand, so the
-    # migration is chained here instead — same effect (migrate, then serve;
-    # a failed migration stops the deploy since uvicorn never starts).
-    dockerCommand: sh render/entrypoint.sh sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --access-log --log-level info"
+    # Free-tier web services don't support preDeployCommand, so migration +
+    # server start are chained inside start-web.sh instead. This is a plain
+    # script path with no embedded quotes — Render's service-creation
+    # validator rejected an earlier version that packed a quoted compound
+    # command directly into this field.
+    dockerCommand: sh render/start-web.sh
     envVars:
       - fromGroup: hasta-secrets
       - key: DATABASE_URL

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Consent · {{ consent_id_short }}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 11.5px; color: #222; padding: 32px 36px; background: #fff; }
+
+  /* ── Header ─────────────────────────────────────────────────────────── */
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid #2E4057; padding-bottom: 14px; }
+  .brand  { font-size: 26px; font-weight: 700; color: #2E4057; letter-spacing: -0.5px; }
+  .brand-tagline { font-size: 10px; color: #888; margin-top: 2px; }
+  .brand-address { font-size: 10px; color: #555; margin-top: 6px; line-height: 1.6; }
+  .doc-meta { text-align: right; }
+  .doc-meta h2 { font-size: 16px; font-weight: 700; color: #2E4057; text-transform: uppercase; letter-spacing: 1px; }
+  .doc-meta .doc-id { font-size: 11px; font-weight: 600; color: #048A81; margin-top: 4px; font-family: monospace; }
+  .doc-meta .meta-row { font-size: 10px; color: #666; margin-top: 3px; }
+
+  /* ── Party block ──────────────────────────────────────────────────── */
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+  .party-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; }
+  .party-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 6px; }
+  .party-name { font-size: 13px; font-weight: 700; color: #2E4057; }
+  .party-detail { font-size: 10.5px; color: #555; margin-top: 3px; line-height: 1.6; }
+
+  /* ── Body ──────────────────────────────────────────────────────────── */
+  .section-title { font-size: 11px; font-weight: 700; color: #2E4057; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin: 18px 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .body-content { font-size: 11.5px; color: #222; line-height: 1.75; }
+  .body-content h2 { font-size: 13px; font-weight: 700; color: #2E4057; margin: 0 0 8px; }
+  .body-content p { margin: 0 0 10px; }
+  .body-content strong { color: #2E4057; }
+  .body-content em { color: #048A81; font-style: normal; font-weight: 600; }
+
+  /* ── Signature ─────────────────────────────────────────────────────── */
+  .sig-block { margin-top: 22px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 14px 16px; background: #fafafa; }
+  .sig-row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .sig-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 6px; }
+  .sig-image-box { border-bottom: 1.5px solid #2E4057; padding: 6px 0; min-width: 220px; min-height: 60px; display: flex; align-items: flex-end; }
+  .sig-image-box img { max-height: 80px; max-width: 240px; }
+  .sig-caption { font-size: 10.5px; color: #334155; margin-top: 4px; }
+  .sig-meta { font-size: 9.5px; color: #64748b; margin-top: 10px; line-height: 1.55; font-family: monospace; }
+
+  /* ── Footer ───────────────────────────────────────────────────────── */
+  .footer { border-top: 1px solid #e2e8f0; margin-top: 26px; padding-top: 10px; font-size: 9px; color: #94a3b8; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="brand">HASTA</div>
+    <div class="brand-tagline">Aesthetic Clinic Platform</div>
+    <div class="brand-address">
+      {{ branch_name }}
+      {% if branch_address %}<br>{{ branch_address }}{% endif %}
+      {% if branch_phone %}<br>{{ branch_phone }}{% endif %}
+    </div>
+  </div>
+  <div class="doc-meta">
+    <h2>Consent Record</h2>
+    <div class="doc-id">{{ consent_id_short }}</div>
+    <div class="meta-row">{{ signed_at_display }}</div>
+    <div class="meta-row">{{ kind_display }}</div>
+  </div>
+</div>
+
+<div class="parties">
+  <div class="party-card">
+    <div class="party-label">Patient</div>
+    <div class="party-name">{{ patient_name }}</div>
+    {% if patient_hac %}<div class="party-detail">HAC {{ patient_hac }}</div>{% endif %}
+    {% if patient_phone %}<div class="party-detail">{{ patient_phone }}</div>{% endif %}
+  </div>
+  <div class="party-card">
+    <div class="party-label">Treatment</div>
+    <div class="party-name">{{ treatment_label }}</div>
+    <div class="party-detail">{{ kind_display }}</div>
+    {% if signed_by_name %}<div class="party-detail">Witnessed by {{ signed_by_name }}</div>{% endif %}
+  </div>
+</div>
+
+<div class="section-title">Consent body</div>
+<div class="body-content">
+  {{ body_html | safe }}
+</div>
+
+<div class="sig-block">
+  <div class="sig-row">
+    <div>
+      <div class="sig-label">Signature</div>
+      <div class="sig-image-box">
+        <img src="{{ signature_src }}" alt="Signature">
+      </div>
+      <div class="sig-caption">{{ patient_name_at_signing }}</div>
+    </div>
+    <div style="text-align: right;">
+      <div class="sig-label">Signed on</div>
+      <div style="font-size: 12px; font-weight: 600; color: #2E4057;">{{ signed_at_display }}</div>
+    </div>
+  </div>
+  <div class="sig-meta">
+    Consent ID: {{ consent_id_full }}<br>
+    {% if ip_address %}Signed from {{ ip_address }}<br>{% endif %}
+    {% if signed_by_name %}Captured by {{ signed_by_name }}{% endif %}
+  </div>
+</div>
+
+<div class="footer">
+  <div>This is a system-generated, immutable record. Do not edit.</div>
+  <div>Rendered {{ rendered_at_display }}</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,704 @@
+/* =============================================================================
+   HASTA — "Aperture" console design foundation                        (S33-UI)
+   =============================================================================
+   Direction: an operations console, not a CRUD admin. Panels float as discrete
+   white cards on a cool neutral canvas; the accent is iris (indigo-violet);
+   headings and numerals are set in Inter Tight at heavy weights with tight
+   tracking, so a metric reads as the loudest thing on the page.
+
+   Strategy is unchanged from previous re-skins and is the whole reason this is
+   cheap: every legacy token NAME (`--mon-*`, `--linen-*`, `--ink-*`,
+   `--kumkum-*`, `--gold-*`, `--color-*`) is PRESERVED. Only the VALUES move.
+   All 191 components inherit the new look with no per-file edits.
+
+   To revert the accent to Bloom jade, change only the ACCENT BLOCK below
+   (6 lines, marked). Nothing else is hue-dependent.
+   ============================================================================= */
+
+@import "tw-animate-css";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* Customer portal tokens — scoped to .hasta-customer, safe to co-exist.
+   MUST be imported before @tailwind directives: per the CSS spec, all
+   @import rules must precede non-@import rules. Once @tailwind emits
+   real CSS, any later @import is invalid and PostCSS drops it silently,
+   leaving --c-teal, --c-ink, etc. undefined and breaking the customer UI. */
+@import "./customer.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =============================================================================
+   LIGHT MODE
+   ============================================================================= */
+@layer base {
+  :root {
+    /* ── Font stack ────────────────────────────────────────────────────── */
+    --font-sans:    'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+    --font-mono:    'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+
+    /* ── Type scale ────────────────────────────────────────────────────── */
+    --text-metric:     34px;   /* hero numerals */
+    --text-display:    30px;   /* page title */
+    --text-heading:    19px;
+    --text-subheading: 15.5px;
+    --text-body:       13.5px;
+    --text-caption:    12px;
+    --text-label:      10.5px;
+
+    --weight-regular:  400;
+    --weight-medium:   500;
+    --weight-semibold: 600;
+    --weight-bold:     700;
+
+    --leading-tight:   1.18;
+    --leading-snug:    1.4;
+    --leading-normal:  1.55;
+    --leading-relaxed: 1.7;
+
+    --tracking-tight: -0.022em;
+    --tracking-wide:   0.05em;
+    --tracking-wider:  0.09em;
+
+    /* ── Surfaces ──────────────────────────────────────────────────────── */
+    --color-bg:             #efeff2;   /* canvas the panels float on */
+    --color-surface:        #ffffff;
+    --color-surface-1:      #ffffff;
+    --color-surface-2:      #f6f6f8;   /* sunken well / table head / search */
+    --color-surface-3:      #ecedf0;   /* track, chip */
+    --color-surface-strong: #ffffff;
+    --color-bg-elevated:    #ffffff;
+
+    /* ── Borders ───────────────────────────────────────────────────────── */
+    --color-border:           #e6e6eb;
+    --color-border-2:         #dcdce3;
+    --color-border-secondary: #eeeef2;
+
+    /* ── Ink scale (cool neutral) ──────────────────────────────────────── */
+    --color-ink:           #101014;
+    --color-ink-2:         #33333b;
+    --color-ink-3:         #66666f;
+    --color-ink-4:         #8a8a94;
+    --color-ink-5:         #b2b2bc;
+    --color-text-primary:   var(--color-ink);
+    --color-text-secondary: var(--color-ink-3);
+    --color-text-tertiary:  var(--color-ink-4);
+
+    /* ═══ ACCENT BLOCK — the only hue-bearing tokens ═══════════════════════
+       Iris (indigo-violet). Swap these 6 values to re-brand the whole app. */
+    --color-primary:     #5b5bd6;
+    --color-primary-lt:  #eeeefc;
+    --color-primary-md:  #d8d8f8;
+    --color-primary-dk:  #4747be;
+    --color-primary-ink: #33338f;
+    --color-primary-rgb: 91, 91, 214;
+    /* ════════════════════════════════════════════════════════════════════ */
+
+    /* ── Status ────────────────────────────────────────────────────────── */
+    --color-green:    #0e8a55;
+    --color-green-lt: #e6f6ee;
+    --color-success:  var(--color-green);
+
+    --color-amber:    #b26a00;
+    --color-amber-lt: #fdf3e3;
+    --color-warning:  var(--color-amber);
+
+    --color-red:      #ce2c31;
+    --color-red-lt:   #fdecec;
+    --color-danger:   var(--color-red);
+    --color-danger-lt: var(--color-red-lt);
+
+    --color-teal:     #0f8f8a;
+    --color-teal-lt:  #e4f5f4;
+    --color-purple:   #8b5cf6;
+    --color-purple-lt: #f3eefe;
+
+    /* Notice strip — the pale attention band used for "one thing is off" */
+    --color-notice-bg:     #fdfbec;
+    --color-notice-border: #f0e6bc;
+    --color-notice-dot:    #d9a404;
+    --color-notice-ink:    #6b5405;
+
+    /* ── Categorical series ramp (composition bars, charts, legends) ───── */
+    --series-1: #3bb5f0;   /* sky      */
+    --series-2: #f0913b;   /* orange   */
+    --series-3: #2fb574;   /* green    */
+    --series-4: #5b5bd6;   /* iris     */
+    --series-5: #a855f7;   /* violet   */
+    --series-6: #94949f;   /* gray     */
+
+    /* ── Elevation — panels sit, they do not hover ─────────────────────── */
+    --shadow-xs: 0 1px 1px rgba(16, 16, 20, 0.03);
+    --shadow-sm: 0 1px 2px rgba(16, 16, 20, 0.04);
+    --shadow-md: 0 2px 6px rgba(16, 16, 20, 0.06);
+    --shadow-lg: 0 8px 24px rgba(16, 16, 20, 0.09);
+    --shadow-xl: 0 20px 48px rgba(16, 16, 20, 0.14);
+    --shadow-card:  0 1px 2px rgba(16, 16, 20, 0.04);
+    --shadow-raise: 0 1px 2px rgba(16, 16, 20, 0.06), 0 0 0 1px rgba(16, 16, 20, 0.04);
+    --shadow-focus:        0 0 0 3px rgba(91, 91, 214, 0.22);
+    --shadow-focus-danger: 0 0 0 3px rgba(206, 44, 49, 0.20);
+
+    /* ── Radii — generous, matching the floating-panel language ────────── */
+    --radius-xs:  5px;
+    --radius-sm:  8px;
+    --radius-md:  10px;
+    --radius:     0.625rem;
+    --radius-lg:  14px;
+    --radius-xl:  16px;
+    --radius-2xl: 22px;
+    --radius-full: 9999px;
+
+    /* ── Motion ────────────────────────────────────────────────────────── */
+    --duration-instant: 0ms;
+    --duration-fast:    110ms;
+    --duration-base:    180ms;
+    --duration-slow:    260ms;
+    --duration-drawer:  300ms;
+
+    --ease-default:    cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+    --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring:     cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    --transition-fast:   var(--duration-fast)   var(--ease-default);
+    --transition:        var(--duration-base)   var(--ease-default);
+    --transition-slow:   var(--duration-slow)   var(--ease-default);
+    --transition-drawer: var(--duration-drawer) var(--ease-decelerate);
+
+    /* Legacy Hasta motion tokens — preserved, mapped to new tiers */
+    --motion-calm-dur:        var(--duration-slow);
+    --motion-calm-ease:       var(--ease-default);
+    --motion-considered-dur:  var(--duration-base);
+    --motion-considered-ease: var(--ease-default);
+    --motion-decisive-dur:    var(--duration-fast);
+    --motion-decisive-ease:   var(--ease-default);
+
+    --focus-ring: var(--shadow-focus);
+
+    /* ── Shell geometry — the inset floating-panel layout ──────────────── */
+    --shell-gutter:      10px;   /* canvas showing around the panels */
+    --shell-radius:      16px;
+    --sidebar-width:     264px;
+    --sidebar-collapsed: 68px;
+    --topbar-height:     56px;
+    --content-max-width: 1440px;
+    --content-padding:   26px;
+
+    /* ── Z-index ───────────────────────────────────────────────────────── */
+    --z-base:     0;
+    --z-raised:   10;
+    --z-dropdown: 100;
+    --z-sticky:   200;
+    --z-overlay:  300;
+    --z-modal:    400;
+    --z-toast:    500;
+
+    /* =========================================================================
+       LEGACY HASTA TOKENS — remapped to Aperture
+       ========================================================================= */
+
+    /* ── Monsoon → iris (brand anchor) ─────────────────────────────────── */
+    --mon-50:  #f4f4fe;
+    --mon-100: #eeeefc;
+    --mon-200: #d8d8f8;
+    --mon-300: #babaf2;
+    --mon-400: #8f8fe6;
+    --mon-500: #6f6fdd;
+    --mon-600: #5b5bd6;   /* primary */
+    --mon-700: #4747be;   /* primary-dk */
+    --mon-800: #33338f;   /* primary-ink */
+    --mon-900: #262670;
+
+    /* ── Linen → cool neutral surfaces ─────────────────────────────────── */
+    --linen-50:  #efeff2;   /* canvas */
+    --linen-100: #f6f6f8;   /* surface-2 */
+    --linen-200: #ecedf0;   /* surface-3 */
+    --linen-300: #e6e6eb;   /* hairline */
+    --linen-400: #dcdce3;
+    --linen-500: #b2b2bc;
+    --linen-600: #8a8a94;
+    --linen-700: #66666f;
+
+    /* ── Ink → cool neutral scale ──────────────────────────────────────── */
+    --ink-50:  #f8f8fa;
+    --ink-100: #f1f1f4;
+    --ink-200: #e6e6eb;
+    --ink-300: #d2d2da;
+    --ink-400: #b2b2bc;
+    --ink-500: #8a8a94;
+    --ink-600: #66666f;
+    --ink-700: #4a4a53;
+    --ink-800: #33333b;
+    --ink-900: #101014;
+
+    /* ── Kumkum → red (danger) ─────────────────────────────────────────── */
+    --kumkum-50:  #fdecec;
+    --kumkum-100: #fbd8d9;
+    --kumkum-200: #f6b3b5;
+    --kumkum-300: #ee8589;
+    --kumkum-400: #e15358;
+    --kumkum-500: #d33b41;
+    --kumkum-600: #ce2c31;
+    --kumkum-700: #a92126;
+    --kumkum-800: #841c20;
+    --kumkum-900: #5f1618;
+
+    /* ── Gold → amber (warning) ────────────────────────────────────────── */
+    --gold-50:  #fdf7ea;
+    --gold-100: #fbeccd;
+    --gold-200: #f6d795;
+    --gold-300: #eebf5c;
+    --gold-400: #e0a52c;
+    --gold-500: #c98a0c;
+    --gold-600: #b26a00;
+    --gold-700: #8e5403;
+    --gold-800: #6f4207;
+    --gold-900: #52310a;
+
+    /* ── Hasta legacy navy/teal aliases ────────────────────────────────── */
+    --hasta-navy-950: var(--mon-900);
+    --hasta-navy-900: var(--mon-800);
+    --hasta-navy-800: var(--mon-800);
+    --hasta-navy-700: var(--mon-700);
+    --hasta-navy-600: var(--mon-700);
+    --hasta-navy-400: var(--mon-500);
+    --hasta-navy-200: var(--mon-200);
+
+    --hasta-teal-600: var(--mon-700);
+    --hasta-teal-500: var(--mon-600);
+    --hasta-teal-400: var(--mon-500);
+    --hasta-teal-100: var(--mon-100);
+    --hasta-teal-50:  var(--mon-50);
+
+    /* ── Sidebar ───────────────────────────────────────────────────────── */
+    --sidebar-bg:                 #ffffff;
+    --sidebar-border:             var(--color-border);
+    --sidebar-item-hover:         var(--color-surface-2);
+    --sidebar-item-active-bg:     #ffffff;
+    --sidebar-item-active-border: var(--color-border);
+    --sidebar-text:               var(--color-ink-3);
+    --sidebar-text-hover:         var(--color-ink);
+    --sidebar-text-active:        var(--color-ink);
+    --sidebar-section-label:      var(--color-ink-5);
+    --sidebar-icon:               var(--color-ink-4);
+    --sidebar-icon-active:        var(--color-primary);
+
+    /* ── Shadcn HSL variables ──────────────────────────────────────────── */
+    --background:             240 8% 94%;
+    --foreground:             240 14% 7%;
+    --card:                   0 0% 100%;
+    --card-foreground:        240 14% 7%;
+    --popover:                0 0% 100%;
+    --popover-foreground:     240 14% 7%;
+    --primary:                240 61% 61%;    /* iris #5b5bd6 */
+    --primary-foreground:     0 0% 100%;
+    --secondary:              240 12% 96%;
+    --secondary-foreground:   240 14% 7%;
+    --muted:                  240 12% 96%;
+    --muted-foreground:       240 5% 42%;
+    --accent:                 240 90% 96%;    /* iris wash */
+    --accent-foreground:      240 47% 38%;
+    --destructive:            358 65% 49%;
+    --destructive-foreground: 0 0% 100%;
+    --border:                 240 12% 91%;
+    --input:                  240 12% 91%;
+    --ring:                   240 61% 61%;
+  }
+
+  /* ===========================================================================
+     DARK MODE — supports both `[data-theme="dark"]` and `.dark`
+     =========================================================================== */
+  [data-theme="dark"],
+  .dark {
+    --color-bg:             #0c0c10;
+    --color-bg-elevated:    #16161c;
+    --color-surface:        #16161c;
+    --color-surface-1:      #16161c;
+    --color-surface-2:      #1d1d25;
+    --color-surface-3:      #26262f;
+    --color-surface-strong: #2c2c36;
+
+    --color-border:           #26262f;
+    --color-border-2:         #33333e;
+    --color-border-secondary: #1f1f27;
+
+    --color-ink:    #f4f4f6;
+    --color-ink-2:  #d9d9e0;
+    --color-ink-3:  #a0a0ab;
+    --color-ink-4:  #74747f;
+    --color-ink-5:  #55555f;
+
+    --color-primary:     #8b8bf0;
+    --color-primary-lt:  rgba(139, 139, 240, 0.14);
+    --color-primary-md:  rgba(139, 139, 240, 0.26);
+    --color-primary-dk:  #a3a3f5;
+    --color-primary-ink: #c4c4fa;
+    --color-primary-rgb: 139, 139, 240;
+
+    --color-green:    #3ecf8e;
+    --color-green-lt: rgba(62, 207, 142, 0.14);
+    --color-amber:    #e2a336;
+    --color-amber-lt: rgba(226, 163, 54, 0.14);
+    --color-red:      #f2696d;
+    --color-red-lt:   rgba(242, 105, 109, 0.14);
+    --color-danger:   var(--color-red);
+    --color-danger-lt: var(--color-red-lt);
+    --color-teal:     #35c2bc;
+    --color-teal-lt:  rgba(53, 194, 188, 0.14);
+    --color-purple:   #b184fb;
+    --color-purple-lt: rgba(177, 132, 251, 0.14);
+
+    --color-notice-bg:     rgba(226, 163, 54, 0.10);
+    --color-notice-border: rgba(226, 163, 54, 0.26);
+    --color-notice-dot:    #e2a336;
+    --color-notice-ink:    #e8c98a;
+
+    --series-1: #56c4f7;
+    --series-2: #f5a45c;
+    --series-3: #4bc98a;
+    --series-4: #8b8bf0;
+    --series-5: #b98cf9;
+    --series-6: #74747f;
+
+    --shadow-xs:    0 1px 2px rgba(0, 0, 0, 0.30);
+    --shadow-sm:    0 1px 2px rgba(0, 0, 0, 0.36);
+    --shadow-md:    0 2px 8px rgba(0, 0, 0, 0.42);
+    --shadow-lg:    0 8px 26px rgba(0, 0, 0, 0.50);
+    --shadow-xl:    0 20px 48px rgba(0, 0, 0, 0.58);
+    --shadow-card:  0 1px 2px rgba(0, 0, 0, 0.36);
+    --shadow-raise: 0 1px 2px rgba(0, 0, 0, 0.40), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-focus:        0 0 0 3px rgba(139, 139, 240, 0.32);
+    --shadow-focus-danger: 0 0 0 3px rgba(242, 105, 109, 0.30);
+
+    /* Legacy aliases — dark equivalents */
+    --mon-50:  rgba(139, 139, 240, 0.09);
+    --mon-100: rgba(139, 139, 240, 0.14);
+    --mon-200: rgba(139, 139, 240, 0.22);
+    --mon-300: #a3a3f5;
+    --mon-400: #9494f2;
+    --mon-500: #8b8bf0;
+    --mon-600: #8b8bf0;
+    --mon-700: #a3a3f5;
+    --mon-800: #c4c4fa;
+    --mon-900: #dedeff;
+
+    --linen-50:  #0c0c10;
+    --linen-100: #16161c;
+    --linen-200: #1d1d25;
+    --linen-300: #26262f;
+    --linen-400: #33333e;
+    --linen-500: #74747f;
+    --linen-600: #a0a0ab;
+    --linen-700: #d9d9e0;
+
+    --ink-50:  #0c0c10;
+    --ink-100: #16161c;
+    --ink-200: #26262f;
+    --ink-300: #33333e;
+    --ink-400: #55555f;
+    --ink-500: #74747f;
+    --ink-600: #a0a0ab;
+    --ink-700: #d9d9e0;
+    --ink-800: #f4f4f6;
+    --ink-900: #fbfbfd;
+
+    --kumkum-50:  rgba(242, 105, 109, 0.10);
+    --kumkum-100: rgba(242, 105, 109, 0.16);
+    --kumkum-200: rgba(242, 105, 109, 0.26);
+    --kumkum-400: #f2696d;
+    --kumkum-500: #f2696d;
+    --kumkum-600: #ef4a4f;
+    --kumkum-700: #f79599;
+
+    --gold-50:  rgba(226, 163, 54, 0.10);
+    --gold-100: rgba(226, 163, 54, 0.16);
+    --gold-200: rgba(226, 163, 54, 0.26);
+    --gold-300: #e2a336;
+    --gold-400: #e2a336;
+    --gold-500: #ecbc63;
+    --gold-600: #f2d193;
+    --gold-700: #f7e3bd;
+
+    --sidebar-bg:                 #16161c;
+    --sidebar-border:             #26262f;
+    --sidebar-item-hover:         #1d1d25;
+    --sidebar-item-active-bg:     #26262f;
+    --sidebar-item-active-border: #33333e;
+    --sidebar-text:               #a0a0ab;
+    --sidebar-text-hover:         #f4f4f6;
+    --sidebar-text-active:        #f4f4f6;
+    --sidebar-section-label:      #55555f;
+    --sidebar-icon:               #74747f;
+    --sidebar-icon-active:        var(--color-primary);
+
+    /* Shadcn HSL — dark */
+    --background:             240 14% 6%;
+    --foreground:             240 20% 96%;
+    --card:                   240 14% 10%;
+    --card-foreground:        240 20% 96%;
+    --popover:                240 14% 10%;
+    --popover-foreground:     240 20% 96%;
+    --primary:                240 78% 74%;
+    --primary-foreground:     240 30% 12%;
+    --secondary:              240 12% 15%;
+    --secondary-foreground:   240 20% 96%;
+    --muted:                  240 12% 15%;
+    --muted-foreground:       240 6% 65%;
+    --accent:                 240 12% 18%;
+    --accent-foreground:      240 78% 80%;
+    --destructive:            358 82% 68%;
+    --destructive-foreground: 0 0% 100%;
+    --border:                 240 12% 17%;
+    --input:                  240 12% 17%;
+    --ring:                   240 78% 74%;
+  }
+
+  * { @apply border-border; }
+
+  html, body, #root { height: 100%; }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.006em;
+    overflow-x: hidden;
+  }
+
+  html { font-family: var(--font-sans); }
+
+  /* Headings — Inter Tight, heavy, tight tracking. This is the single
+     loudest typographic decision in the system: a metric or a page title
+     should read as a headline, not as a form label. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    color: var(--color-ink);
+    letter-spacing: var(--tracking-tight);
+  }
+  h1 { font-size: var(--text-display);    letter-spacing: -0.035em; }
+  h2 { font-size: var(--text-heading);    letter-spacing: -0.028em; }
+  h3 { font-size: var(--text-subheading); letter-spacing: -0.02em; font-weight: var(--weight-semibold); }
+  h4 { font-size: var(--text-body);       font-weight: var(--weight-semibold); letter-spacing: -0.012em; }
+  h5, h6 { font-size: var(--text-caption); font-weight: var(--weight-semibold); }
+
+  /* Numerals line up in columns everywhere. */
+  table, .t-mono, input[type="number"] { font-variant-numeric: tabular-nums; }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-2);
+    border-radius: var(--radius-full);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-ink-5); background-clip: content-box; }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-border-2) transparent; }
+
+  ::selection {
+    background: var(--color-primary-md);
+    color: var(--color-primary-ink);
+  }
+  [data-theme="dark"] ::selection,
+  .dark ::selection {
+    background: rgba(139, 139, 240, 0.30);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+  :focus:not(:focus-visible) { outline: none; }
+}
+
+/* =============================================================================
+   ANIMATIONS
+   ============================================================================= */
+
+@keyframes spin       { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+@keyframes fadeIn     { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes slideUp    { from { opacity: 0; transform: translateY(16px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes scaleIn    { from { opacity: 0; transform: scale(0.96);} to { opacity: 1; transform: scale(1);} }
+@keyframes pulse      { 0%, 100% { opacity: 1;} 50% { opacity: 0.45;} }
+@keyframes ping       { 75%, 100% { transform: scale(1.8); opacity: 0;} }
+@keyframes shimmer    { 0% { background-position: -400% 0;} 100% { background-position: 400% 0;} }
+@keyframes bounceIn   { 0% { opacity: 0; transform: scale(0.88);} 60% { opacity: 1; transform: scale(1.04);} 100% { transform: scale(1);} }
+@keyframes pageFadeIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes tabContentIn { from { opacity: 0; transform: translateY(6px);} to { opacity: 1; transform: translateY(0);} }
+@keyframes livePulse  { 0%, 100% { opacity: 1; } 50% { opacity: 0.28; } }
+
+@layer utilities {
+  .page-fade { animation: pageFadeIn 280ms var(--ease-default) both; }
+  .hasta-tab-content-in { animation: tabContentIn 220ms var(--ease-default) both; }
+
+  .hasta-scroll-x { overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+  .hasta-scroll-x::-webkit-scrollbar { display: none; }
+
+  .has-grain { position: relative; }
+
+  /* Tabular numerals on demand — use on any figure column. */
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+[data-slot="tabs-content"][data-state="active"] {
+  animation: tabContentIn 220ms var(--ease-default) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* =============================================================================
+   TYPOGRAPHY + SHELL HELPERS
+   ============================================================================= */
+
+@layer components {
+
+  .t-display {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    color: var(--color-ink);
+  }
+  .t-h1 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: var(--color-ink);
+  }
+  .t-h2 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.022em;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+  .t-micro {
+    font-family: var(--font-sans);
+    font-weight: var(--weight-semibold);
+    font-size: 10.5px;
+    line-height: 14px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-ink-4);
+  }
+  .t-mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+
+  /* ── Page shell helpers ─────────────────────────────────────────────── */
+  .page-root    { @apply flex flex-col h-full gap-5; padding: var(--content-padding); }
+  .page-header  { @apply flex items-start justify-between flex-wrap gap-3; }
+  .page-title {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    color: var(--color-ink);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  .page-subtitle {
+    @apply text-sm mt-1;
+    color: var(--color-ink-3);
+  }
+
+  /* ── Cards ──────────────────────────────────────────────────────────── */
+  .card {
+    background: hsl(var(--card));
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ── Legacy sidebar class hooks (CSS-module version is authoritative) ─ */
+  .sidebar-section-label {
+    display: block;
+    padding: 16px 12px 6px;
+    color: var(--sidebar-section-label);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wider);
+    font-weight: var(--weight-semibold);
+  }
+  .sidebar-item {
+    @apply flex items-center gap-2.5 mx-1.5 my-0.5;
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    font-size: 13.5px;
+    font-weight: var(--weight-medium);
+    color: var(--sidebar-text);
+    text-decoration: none;
+    transition: background var(--transition-fast), color var(--transition-fast);
+    white-space: nowrap;
+  }
+  .sidebar-item:hover {
+    background: var(--sidebar-item-hover);
+    color: var(--sidebar-text-hover);
+  }
+  .sidebar-item.active {
+    background: var(--sidebar-item-active-bg);
+    color: var(--sidebar-text-active);
+    font-weight: var(--weight-semibold);
+    box-shadow: var(--shadow-raise);
+  }
+  .sidebar-item-icon {
+    display: flex;
+    align-items: center;
+    color: var(--sidebar-icon);
+    flex-shrink: 0;
+  }
+  .sidebar-item.active .sidebar-item-icon {
+    color: var(--sidebar-icon-active);
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     CONSOLE TABLE — dense data table with dashed row rules and uppercase
+     micro column heads. Opt in by adding `console-table` to any <table>.
+     Legacy tables are untouched.
+     ═══════════════════════════════════════════════════════════════════════ */
+  .console-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .console-table thead th {
+    padding: 0 12px 8px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-ink-4);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .console-table tbody td {
+    padding: 13px 12px;
+    font-size: var(--text-body);
+    color: var(--color-ink-2);
+    border-bottom: 1px dashed var(--color-border-2);
+    vertical-align: middle;
+  }
+  .console-table tbody tr:last-child td { border-bottom: none; }
+  .console-table tbody tr:hover td { background: var(--color-surface-2); }
+  .console-table .num  { text-align: right; font-variant-numeric: tabular-nums; }
+  .console-table .bad  { color: var(--color-red);   font-weight: var(--weight-medium); }
+  .console-table .good { color: var(--color-green); font-weight: var(--weight-medium); }
+}

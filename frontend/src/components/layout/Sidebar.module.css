@@ -1,0 +1,490 @@
+/* =============================================================================
+   HASTA Sidebar — "Aperture" floating rail                             S33-UI
+
+   Key differences from the previous (fixed, flush) sidebar:
+     • It is a flex item, not `position: fixed` — no marginLeft compensation.
+     • It is a rounded white panel with the canvas visible around it.
+     • The active item is RAISED (white + hairline + soft shadow) against a
+       sunken nav well, rather than tinted. Tint is reserved for the icon.
+   ============================================================================= */
+
+.sidebar {
+  position: relative;
+  z-index: 40;
+  flex: 0 0 auto;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 10px 12px;
+  background: var(--sidebar-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--shell-radius);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: width var(--duration-drawer) var(--ease-decelerate),
+              padding var(--duration-drawer) var(--ease-decelerate);
+}
+
+.sidebarCollapsed {
+  width: var(--sidebar-collapsed);
+  padding: 14px 8px 12px;
+  align-items: center;
+}
+
+/* ── Brand ─────────────────────────────────────────────────────────────── */
+
+.brandBlock {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 12px;
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: 10px;
+}
+
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 34px;
+}
+
+/* The mark is the one place the accent runs at full strength in the chrome. */
+.logoMark {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(150deg, var(--color-primary) 0%, var(--color-primary-dk) 100%);
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(var(--color-primary-rgb), 0.42),
+              inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+.logoGlyph {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.logoText { min-width: 0; overflow: hidden; }
+
+.logoName {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  letter-spacing: -0.028em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+}
+
+.logoSub {
+  font-size: 10.5px;
+  color: var(--color-ink-4);
+  white-space: nowrap;
+  margin-top: 1px;
+  letter-spacing: 0;
+}
+
+/* Collapse control now lives beside the brand, matching the reference. */
+.railToggle {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink-4);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast),
+              border-color var(--transition-fast);
+}
+.railToggle:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-ink-2);
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────────── */
+
+.nav {
+  /* Default so color-mix() always resolves, even for an item rendered outside
+     a hued section. */
+  --nav-hue: var(--color-primary);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 2px;
+}
+
+.navSection {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.navSectionLabel {
+  padding: 12px 10px 5px;
+  color: var(--color-ink-5);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: var(--weight-semibold);
+}
+
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-3);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background var(--transition-fast), color var(--transition-fast),
+              border-color var(--transition-fast);
+  white-space: nowrap;
+}
+.navItem:hover {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Section-hue active state (Option A)
+
+   `--nav-hue` is set per SECTION as an inline style in Sidebar.tsx, so every
+   rule below is hue-agnostic — adding or recolouring a section touches only
+   the TSX hue map, never this file.
+
+   Colour is never the ONLY cue: the active row also changes background,
+   font-weight and gains a left rail, so it survives greyscale and colour
+   vision deficiency. Roughly 8% of men have some red-green deficiency, and
+   the amber/green sections read similarly to them — the section labels and
+   these non-colour cues carry that load.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.navItemActive,
+.navItemActive:hover {
+  background: color-mix(in srgb, var(--nav-hue) 11%, var(--color-surface));
+  color: color-mix(in srgb, var(--nav-hue) 78%, var(--color-ink));
+  font-weight: var(--weight-semibold);
+  border-color: color-mix(in srgb, var(--nav-hue) 20%, transparent);
+}
+
+/* The rail is a pseudo-element rather than a border-left: a single-sided
+   border on a rounded row leaves the corners visually broken. Inset top and
+   bottom so it reads as a deliberate marker, not a clipped edge. */
+.navItemActive::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--nav-hue);
+}
+
+.navIcon {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  /* Inactive icons sit slightly back from full strength — 20 saturated icons
+     in a 264px rail is noise. Active goes to the pure hue. */
+  color: color-mix(in srgb, var(--nav-hue) 72%, var(--color-ink-5));
+  transition: color var(--transition-fast);
+}
+.navItem:hover .navIcon { color: var(--nav-hue); }
+.navItemActive .navIcon { color: var(--nav-hue); }
+
+/* Browsers without color-mix() (pre-2023) get a readable, if flatter,
+   fallback rather than a transparent background. */
+@supports not (background: color-mix(in srgb, red 10%, white)) {
+  .navItemActive,
+  .navItemActive:hover {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-raise);
+  }
+  .navIcon { color: var(--color-ink-4); }
+  .navItemActive .navIcon { color: var(--nav-hue); }
+}
+
+/* Dark mode needs the hue mixed toward white, not toward ink, or the active
+   label and icons go muddy against the dark panel. */
+:global([data-theme="dark"]) .navItemActive,
+:global([data-theme="dark"]) .navItemActive:hover,
+:global(.dark) .navItemActive,
+:global(.dark) .navItemActive:hover {
+  background: color-mix(in srgb, var(--nav-hue) 22%, var(--color-surface));
+  color: color-mix(in srgb, var(--nav-hue) 30%, #f4f4f6);
+  border-color: color-mix(in srgb, var(--nav-hue) 34%, transparent);
+}
+:global([data-theme="dark"]) .navIcon,
+:global(.dark) .navIcon {
+  color: color-mix(in srgb, var(--nav-hue) 58%, #f4f4f6);
+}
+:global([data-theme="dark"]) .navItemActive .navIcon,
+:global([data-theme="dark"]) .navItem:hover .navIcon,
+:global(.dark) .navItemActive .navIcon,
+:global(.dark) .navItem:hover .navIcon {
+  color: color-mix(in srgb, var(--nav-hue) 78%, #ffffff);
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Count chip on a nav row (open items, alerts) */
+.navBadge {
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  background: var(--color-surface-3);
+  color: var(--color-ink-3);
+}
+.navBadgeAlert {
+  background: var(--color-red-lt);
+  color: var(--color-red);
+}
+
+/* Collapsed rail shows the badge as a corner dot instead of a chip. */
+.navDot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-red);
+}
+
+.spacer { display: none; }
+
+/* ── Live status widget — the rail footer ──────────────────────────────── */
+
+.liveCard {
+  flex-shrink: 0;
+  margin: 8px 2px 10px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+
+.liveHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.liveLabel {
+  font-size: 9.5px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.liveDot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  animation: livePulse 2s ease-in-out infinite;
+}
+.liveDotIdle {
+  background: var(--color-ink-5);
+  animation: none;
+}
+
+.liveValueRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.liveValue {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.028em;
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.liveMeta {
+  font-size: 10.5px;
+  color: var(--color-ink-4);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.liveTrack {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  overflow: hidden;
+}
+
+.liveFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  transition: width var(--transition-slow);
+}
+
+/* Collapsed rail keeps just the pulsing dot. */
+.liveCollapsed {
+  display: grid;
+  place-items: center;
+  padding: 10px 0;
+  margin: 8px 0 10px;
+}
+
+/* ── User row ──────────────────────────────────────────────────────────── */
+
+.userRow {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 6px 2px;
+  border-top: 1px solid var(--color-border);
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary-lt);
+  color: var(--color-primary-ink);
+  font-weight: var(--weight-semibold);
+  font-size: 11.5px;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--color-primary-md);
+}
+
+.userInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow: hidden;
+}
+.userName {
+  font-size: 12.5px;
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.userRole {
+  font-size: 10.5px;
+  color: var(--color-ink-4);
+  white-space: nowrap;
+}
+
+.logoutBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-ink-4);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast),
+              border-color var(--transition-fast);
+}
+.logoutBtn:hover {
+  background: var(--color-red-lt);
+  border-color: transparent;
+  color: var(--color-red);
+}
+.logoutBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Collapsed state adjustments ───────────────────────────────────────── */
+
+.sidebarCollapsed .brandBlock { justify-content: center; padding: 2px 0 12px; }
+.sidebarCollapsed .navItem    { justify-content: center; padding: 9px 0; }
+.sidebarCollapsed .userRow    { justify-content: center; padding: 10px 0 2px; }
+.sidebarCollapsed .logoutBtn  { width: 100%; }
+.sidebarCollapsed .navSection { width: 100%; }
+.sidebarCollapsed .navSectionLabel { display: none; }
+
+.sidebarCollapsed .navSection + .navSection {
+  border-top: 1px solid var(--color-border);
+  padding-top: 6px;
+}
+
+/* ── Mobile — the rail becomes an overlay drawer ───────────────────────── */
+
+.sidebarMobile {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100dvh;
+  width: var(--sidebar-width);
+  border-radius: 0 var(--shell-radius) var(--shell-radius) 0;
+  border-left: none;
+  box-shadow: var(--shadow-xl);
+  transform: translateX(-100%);
+  transition: transform var(--duration-drawer) var(--ease-decelerate);
+}
+
+.sidebarMobileOpen {
+  transform: translateX(0);
+}

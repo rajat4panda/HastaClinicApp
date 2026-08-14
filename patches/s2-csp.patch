@@ -1,0 +1,79 @@
+# S2 patch: Add Content-Security-Policy to security middleware (S2.2)
+#
+# Apply with:
+#   cd backend && patch -p1 < ../patches/s2-csp.patch
+#
+# Or apply manually in app/middleware/security.py:
+# 1. Add CSP to _SECURITY_HEADERS
+# 2. (Optional) make CSP configurable via settings.CSP_POLICY for staging
+#
+# Why this CSP
+# ------------
+# default-src 'self'   — block everything unless allowed below
+# script-src           — 'self' only; no inline / no eval; tighten further
+#                        if frontend stops needing inline (Vite dev does)
+# style-src            — 'self' + 'unsafe-inline' for Tailwind generated styles
+# img-src              — 'self' + data: + https: (clinical photos via S3)
+# connect-src          — 'self' + the API base + Razorpay
+# frame-ancestors      — 'none' (we never embed)
+# form-action          — 'self'
+# upgrade-insecure-requests
+#
+# In dev (DEBUG=true) we want to allow Vite's hot-reload websocket, so
+# the policy is loosened. The settings-driven approach below handles this.
+
+--- a/backend/app/middleware/security.py
++++ b/backend/app/middleware/security.py
+@@ -22,12 +22,30 @@ from app.core.metrics import http_request_duration, http_requests_total
+
+ logger = structlog.get_logger(__name__)
+
++
++def _build_csp() -> str:
++    """Build the Content-Security-Policy header value.
++
++    In DEBUG mode we relax script-src for Vite HMR. In production the policy
++    is strict — 'self' only for active content, no inline scripts.
++    """
++    from app.core.config import settings  # local import: avoids cycle at module load
++
++    base = [
++        "default-src 'self'",
++        "img-src 'self' data: https:",
++        "style-src 'self' 'unsafe-inline'",
++        "font-src 'self' data:",
++        "frame-ancestors 'none'",
++        "form-action 'self'",
++        "base-uri 'self'",
++        "object-src 'none'",
++        "upgrade-insecure-requests",
++    ]
++
++    if settings.DEBUG:
++        base.append("script-src 'self' 'unsafe-inline' 'unsafe-eval'")
++        base.append("connect-src 'self' ws: wss: http://localhost:* https://api.razorpay.com")
++    else:
++        base.append("script-src 'self' https://checkout.razorpay.com")
++        base.append("connect-src 'self' https://api.razorpay.com")
++
++    return "; ".join(base)
++
++
+ _SECURITY_HEADERS = {
+     "X-Content-Type-Options":    "nosniff",
+     "X-Frame-Options":           "DENY",
+@@ -35,6 +53,7 @@ logger = structlog.get_logger(__name__)
+     "Referrer-Policy":           "strict-origin-when-cross-origin",
+     "Permissions-Policy":        "camera=(), microphone=(), geolocation=()",
+ }
++_CSP = _build_csp()
+ _HSTS = "max-age=31536000; includeSubDomains"
+
+@@ -69,6 +88,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+     async def dispatch(self, request: Request, call_next):
+         response: Response = await call_next(request)
+         response.headers.update(_SECURITY_HEADERS)
++        response.headers["Content-Security-Policy"] = _CSP
+         if request.url.scheme == "https":
+             response.headers["Strict-Transport-Security"] = _HSTS
+         return response

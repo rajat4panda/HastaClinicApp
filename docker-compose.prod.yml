@@ -1,0 +1,297 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  HASTA — PRODUCTION compose                                              S34
+#
+#  The repo previously had ONE compose file, and it targeted `development` for
+#  backend / worker / beat and ran the frontend on a Vite dev server, with
+#  DEBUG=true and uvicorn --reload. Both Dockerfiles already contained a
+#  `production` target; nothing used it.
+#
+#  Differences from docker-compose.yml:
+#    • build target: production (backend, worker, beat, dispatcher, frontend)
+#    • APP_ENV=production, DEBUG=false  → triggers the config fail-fast guard
+#      and closes /api/docs, /api/redoc, /api/openapi.json
+#    • no source bind-mounts — the image is the artefact
+#    • no --reload; uvicorn runs multi-worker
+#    • Postgres and Redis are NOT published to the host
+#    • Redis requires a password
+#    • migrations run once in a dedicated job, not on every API boot
+#    • resource limits and log rotation on every service
+#
+#  Usage:
+#    cp .env.production.example .env.production   # then fill it in
+#    docker compose -f docker-compose.prod.yml --env-file .env.production up -d
+#
+#  The API will REFUSE TO START if required secrets are missing. That is
+#  intentional — see app/core/config.py::_enforce_production_safety.
+# ─────────────────────────────────────────────────────────────────────────────
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-backend-env: &backend-env
+  POSTGRES_HOST: postgres
+  REDIS_HOST:    redis
+  APP_ENV:       production
+  DEBUG:         "false"
+
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: hasta_postgres
+    restart: always
+    env_file: .env.production
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB:       ${POSTGRES_DB}
+      # Data checksums catch silent corruption. Cannot be enabled later
+      # without a dump/restore, so it must be set at initdb time.
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Deliberately NOT published to the host. Reach it via `docker compose exec`.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Redis ───────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: hasta_redis
+    restart: always
+    env_file: .env.production
+    # Redis is the Celery broker AND holds slot locks and the EMI cache. An
+    # unauthenticated Redis on a shared network is a full compromise path.
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD}
+      --appendonly yes
+      --maxmemory-policy noeviction
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD} ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Migrations ──────────────────────────────────────────────────────────────
+  # Runs once, to completion, before anything else starts. In the dev compose
+  # every API boot ran `alembic upgrade head`; with multiple uvicorn workers
+  # and a restarting container that is a race against itself.
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: hasta_migrate
+    restart: "no"
+    env_file: .env.production
+    environment: *backend-env
+    command: >
+      sh -c '
+        set -e
+        echo "[migrate] verifying single alembic head..."
+        heads=$$(alembic heads 2>/dev/null | grep -c "(head)" || true)
+        if [ "$$heads" -gt 1 ]; then
+          echo "[migrate] FATAL: multiple alembic heads — merge before deploying"
+          alembic heads
+          exit 1
+        fi
+        echo "[migrate] alembic upgrade head..."
+        alembic upgrade head
+        echo "[migrate] done."
+      '
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── API ─────────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: hasta_api
+    restart: always
+    env_file: .env.production
+    environment: *backend-env
+    expose:
+      - "8000"
+    # No bind-mount: the image is the deployment artefact.
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 2G }
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Celery worker ───────────────────────────────────────────────────────────
+  # `payments` is present here. Its absence was silently discarding every
+  # Razorpay webhook task.
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: hasta_celery
+    restart: always
+    env_file: .env.production
+    environment: *backend-env
+    command: >
+      celery -A app.worker.celery_app worker
+      --loglevel=info
+      --concurrency=${CELERY_CONCURRENCY:-4}
+      --queues=default,reminders,zoho_sync,pdf_gen,payments
+      --hostname=worker@%h
+      --max-tasks-per-child=200
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.worker.celery_app inspect ping -d worker@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 2G }
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Celery dispatcher ───────────────────────────────────────────────────────
+  # Single-slot worker for the long-running event dispatcher. Everything
+  # event-driven — aftercare, incentives, referrals, recommendations, campaign
+  # enrolment, no-show fees, package upsell — flows through this process.
+  celery_dispatcher:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: hasta_dispatcher
+    restart: always
+    env_file: .env.production
+    environment: *backend-env
+    command: >
+      celery -A app.worker.celery_app worker
+      --loglevel=info
+      --concurrency=1
+      --queues=dispatcher
+      --hostname=dispatcher@%h
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1G }
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Celery beat ─────────────────────────────────────────────────────────────
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: production
+    container_name: hasta_beat
+    restart: always
+    env_file: .env.production
+    environment: *backend-env
+    # Schedule file lives on a volume so a restart does not re-fire everything
+    # it thinks it missed.
+    command: >
+      celery -A app.worker.celery_app beat
+      --loglevel=info
+      --schedule=/var/lib/celery/celerybeat-schedule
+    volumes:
+      - celery_beat_data:/var/lib/celery
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M }
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Frontend (static build served by nginx) ─────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: production
+    container_name: hasta_frontend
+    restart: always
+    expose:
+      - "80"
+    depends_on:
+      - backend
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256M }
+    logging: *default-logging
+    networks: [hasta_net]
+
+  # ── Nginx edge ──────────────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: hasta_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - backend_uploads:/var/www/uploads:ro
+    depends_on:
+      - backend
+      - frontend
+    logging: *default-logging
+    networks: [hasta_net]
+
+volumes:
+  postgres_data:
+  redis_data:
+  backend_uploads:
+  celery_beat_data:
+
+networks:
+  hasta_net:
+    driver: bridge

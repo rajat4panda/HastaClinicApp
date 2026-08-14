@@ -1,0 +1,5 @@
+sku,name,category_name,unit_cost,reorder_level
+BTX-50U-001,Botulinum Toxin 50U Vial,Injectables,8500.00,5
+HA-1ML-001,Hyaluronic Acid Filler 1ml,Injectables,4200.00,10
+GLV-LAT-M-001,Nitrile Gloves Medium (Box of 100),Consumables,450.00,20
+NDL-30G-001,30G Needle (pack of 100),Consumables,250.00,15

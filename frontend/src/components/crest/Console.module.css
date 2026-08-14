@@ -1,0 +1,517 @@
+/* =============================================================================
+   HASTA — Console primitives                                           S33-UI
+   The pieces that make a page read as an operations console: a heavy page
+   title with a live fact strip under it, a single-issue notice band, a hero
+   score, dense stat tiles, and a composition bar with a legend.
+   ============================================================================= */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PageHead — title + fact strip
+   The fact strip is the signature of this design system. Every page states
+   its own live numbers in one dot-separated line directly under the title,
+   so the answer to "what is the state of this right now" is legible before
+   any card renders.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.pageHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.pageHeadMain { min-width: 0; flex: 1 1 auto; }
+
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+/* The trailing full stop is set as a separate span so it can carry the accent
+   without being part of the accessible name. */
+.pageTitleStop {
+  color: var(--color-primary);
+}
+
+.factStrip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin-top: 7px;
+  font-size: 13px;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+}
+
+.factSep {
+  color: var(--color-ink-5);
+  user-select: none;
+}
+
+.factStrong {
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+}
+
+.factAlert {
+  color: var(--color-red);
+  font-weight: var(--weight-semibold);
+}
+
+.pageHeadActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Notice — the single-issue attention band
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: var(--radius-md);
+  background: var(--color-notice-bg);
+  border: 1px solid var(--color-notice-border);
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--color-ink-2);
+  line-height: 1.5;
+  transition: border-color var(--transition-fast);
+}
+
+.noticeClickable { cursor: pointer; }
+.noticeClickable:hover { border-color: var(--color-notice-dot); }
+
+.noticeDanger {
+  background: var(--color-red-lt);
+  border-color: var(--color-red);
+  border-color: color-mix(in srgb, var(--color-red) 32%, transparent);
+}
+.noticeInfo {
+  background: var(--color-primary-lt);
+  border-color: var(--color-primary-md);
+}
+
+.noticeDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  background: var(--color-notice-dot);
+}
+.noticeDanger .noticeDot { background: var(--color-red); }
+.noticeInfo   .noticeDot { background: var(--color-primary); }
+
+.noticeBody { flex: 1; min-width: 0; }
+
+.noticeLead {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink);
+  margin-right: 6px;
+}
+
+.noticeArrow {
+  flex-shrink: 0;
+  color: var(--color-ink-4);
+  margin-top: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   ScoreCard — the hero composite metric
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.scoreCard {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  animation: kpiReveal 360ms var(--ease-default) both;
+}
+
+.scoreLabel {
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-4);
+  margin-bottom: 10px;
+}
+
+.scoreRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.scoreFigure {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scoreValue {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreMax {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-5);
+  letter-spacing: -0.03em;
+}
+
+.scoreDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.scoreDeltaUp   { color: var(--color-green); }
+.scoreDeltaDown { color: var(--color-red); }
+.scoreDeltaFlat { color: var(--color-ink-4); }
+
+.scoreDeltaNote {
+  color: var(--color-ink-4);
+  font-weight: var(--weight-regular);
+}
+
+.scoreTrack {
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  overflow: hidden;
+  margin: 14px 0 9px;
+}
+
+.scoreFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  transition: width var(--transition-slow);
+}
+
+.scoreFoot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--color-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreFootPct {
+  font-weight: var(--weight-semibold);
+  color: var(--color-ink-2);
+}
+
+.scoreActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.scoreAction {
+  padding: 6px 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-2);
+  background: var(--color-surface);
+  color: var(--color-ink-2);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--transition-fast), border-color var(--transition-fast),
+              color var(--transition-fast);
+}
+.scoreAction:hover {
+  background: var(--color-primary-lt);
+  border-color: var(--color-primary-md);
+  color: var(--color-primary-ink);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   StatCard — the compact KPI tile
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  padding: 15px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  animation: kpiReveal 360ms var(--ease-default) both;
+}
+
+.statCard:nth-child(1) { animation-delay:  30ms; }
+.statCard:nth-child(2) { animation-delay:  60ms; }
+.statCard:nth-child(3) { animation-delay:  90ms; }
+.statCard:nth-child(4) { animation-delay: 120ms; }
+.statCard:nth-child(5) { animation-delay: 150ms; }
+.statCard:nth-child(6) { animation-delay: 180ms; }
+
+.statClickable { cursor: pointer; text-align: left; }
+.statClickable:hover {
+  border-color: var(--color-border-2);
+  box-shadow: var(--shadow-md);
+}
+
+.statHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  min-width: 0;
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-4);
+  flex-shrink: 0;
+}
+
+.statLabel {
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.statValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statUnit {
+  font-size: 13px;
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-4);
+  white-space: nowrap;
+}
+
+.statFoot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--color-ink-4);
+  min-width: 0;
+}
+
+.statDelta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.statDeltaUp   { color: var(--color-green); }
+.statDeltaDown { color: var(--color-red); }
+.statDeltaWarn { color: var(--color-amber); }
+.statDeltaFlat { color: var(--color-ink-4); }
+
+.statNote {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AiNote — a labelled one-line reading of the numbers
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.aiNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 15px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  font-size: 13px;
+  color: var(--color-ink-2);
+  line-height: 1.55;
+}
+
+.aiNoteLabel {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  padding-top: 3px;
+  white-space: nowrap;
+}
+
+.aiNoteBody { flex: 1; min-width: 0; }
+.aiNoteBody strong { color: var(--color-ink); font-weight: var(--weight-semibold); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CompositionBar — one stacked bar + a legend of dots
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.composition { width: 100%; }
+
+.compTrack {
+  display: flex;
+  gap: 3px;
+  height: 9px;
+  margin-bottom: 11px;
+}
+
+.compSeg {
+  height: 100%;
+  border-radius: var(--radius-full);
+  min-width: 3px;
+  transition: opacity var(--transition-fast), width var(--transition-slow);
+}
+.compSeg:hover { opacity: 0.78; }
+
+.compLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 12.5px;
+}
+
+.compLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.compDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.compName {
+  color: var(--color-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+
+.compValue {
+  color: var(--color-ink);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SectionHead — title + subtitle + right-hand control, above a table
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.sectionHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.028em;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.sectionSubtitle {
+  font-size: 12.5px;
+  color: var(--color-ink-4);
+  margin: 3px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionAction { flex-shrink: 0; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Responsive
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 720px) {
+  .pageTitle { font-size: 25px; }
+  .scoreValue { font-size: 40px; }
+  .statValue { font-size: 24px; }
+  .compName { max-width: 120px; }
+}

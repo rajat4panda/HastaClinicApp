@@ -1,0 +1,23 @@
+"""
+Redis client — shared async connection pool.
+Used for: refresh token blocklist, slot locking (Step 5).
+"""
+from redis.asyncio import Redis, from_url
+
+from app.core.config import settings
+
+_redis: Redis | None = None
+
+
+async def get_redis() -> Redis:
+    global _redis
+    if _redis is None:
+        _redis = from_url(settings.REDIS_URL, encoding="utf-8", decode_responses=True)
+    return _redis
+
+
+async def close_redis() -> None:
+    global _redis
+    if _redis:
+        await _redis.aclose()
+        _redis = None

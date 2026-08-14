@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice {{ invoice_number }}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #222; padding: 28px 32px; background: #fff; }
+
+  /* ── Header ── */
+  .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; border-bottom: 2px solid #2E4057; padding-bottom: 14px; }
+  .brand { font-size: 26px; font-weight: 700; color: #2E4057; letter-spacing: -0.5px; }
+  .brand-tagline { font-size: 10px; color: #888; margin-top: 2px; }
+  .brand-address { font-size: 10px; color: #555; margin-top: 6px; line-height: 1.6; }
+  .invoice-meta { text-align: right; }
+  .invoice-meta h2 { font-size: 18px; font-weight: 700; color: #2E4057; }
+  .invoice-meta .inv-number { font-size: 14px; font-weight: 600; color: #048A81; margin-top: 4px; font-family: monospace; }
+  .invoice-meta .meta-row { font-size: 10px; color: #666; margin-top: 3px; }
+  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 6px; }
+  .status-confirmed { background: #d1fae5; color: #065f46; }
+  .status-settled   { background: #d1fae5; color: #065f46; }
+  .status-draft     { background: #fef3c7; color: #92400e; }
+  .status-cancelled { background: #fee2e2; color: #991b1b; }
+
+  /* ── Bill to / Doctor ── */
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .party-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; }
+  .party-label { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 6px; }
+  .party-name { font-size: 13px; font-weight: 700; color: #2E4057; }
+  .party-detail { font-size: 10px; color: #555; margin-top: 3px; line-height: 1.6; }
+
+  /* ── Line items table ── */
+  .section { margin-bottom: 18px; }
+  .section-title { font-size: 11px; font-weight: 700; color: #2E4057; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th { background: #f0f4f8; padding: 7px 8px; text-align: left; font-size: 9px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.4px; }
+  thead th.num { text-align: right; }
+  tbody td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; font-size: 10px; vertical-align: top; color: #334155; }
+  tbody td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:last-child td { border-bottom: none; }
+  .item-desc { font-weight: 500; }
+  .item-code { font-size: 9px; color: #94a3b8; font-family: monospace; margin-top: 1px; }
+
+  /* ── Totals ── */
+  .totals-wrap { display: flex; justify-content: flex-end; margin-top: 4px; }
+  .totals-table { width: 280px; }
+  .totals-table td { padding: 4px 8px; font-size: 10px; color: #475569; }
+  .totals-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .totals-table .sep td { border-top: 1px solid #e2e8f0; padding-top: 6px; }
+  .totals-table .grand td { font-size: 13px; font-weight: 700; color: #2E4057; background: #f0f4f8; padding: 6px 8px; }
+  .totals-table .due td { font-size: 11px; font-weight: 700; color: #dc2626; }
+  .totals-table .paid td { font-size: 10px; color: #059669; }
+
+  /* ── Payments ── */
+  .pay-table td { padding: 5px 8px; font-size: 10px; }
+  .pay-mode { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 9px; font-weight: 600; background: #e0f2fe; color: #0369a1; text-transform: uppercase; }
+
+  /* ── Notes & footer ── */
+  .notes { font-size: 10px; color: #64748b; line-height: 1.7; margin-bottom: 16px; }
+  .footer { border-top: 1px solid #e2e8f0; padding-top: 10px; font-size: 9px; color: #94a3b8; display: flex; justify-content: space-between; }
+  .highlight { color: #048A81; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div>
+    <div class="brand">HASTA</div>
+    <div class="brand-tagline">Aesthetic Clinic Platform</div>
+    <div class="brand-address">
+      {{ branch_name }}<br>
+      {% if branch_address %}{{ branch_address }}<br>{% endif %}
+      {% if branch_phone %}{{ branch_phone }}{% endif %}
+      {% if branch_gstin %} · GSTIN: {{ branch_gstin }}{% endif %}
+    </div>
+  </div>
+  <div class="invoice-meta">
+    <h2>TAX INVOICE</h2>
+    <div class="inv-number">{{ invoice_number }}</div>
+    <div class="meta-row">Date: <strong>{{ invoice_date }}</strong></div>
+    {% if due_date %}<div class="meta-row">Due: {{ due_date }}</div>{% endif %}
+    <div>
+      <span class="status-badge status-{{ status|lower }}">{{ status }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── Parties ── -->
+<div class="parties">
+  <div class="party-card">
+    <div class="party-label">Bill To</div>
+    <div class="party-name">{{ patient_name }}</div>
+    <div class="party-detail">
+      {% if patient_phone %}📞 {{ patient_phone }}<br>{% endif %}
+      {% if patient_hac %}HAC: {{ patient_hac }}{% endif %}
+    </div>
+  </div>
+  <div class="party-card">
+    <div class="party-label">Attending Doctor</div>
+    {% if doctor_name %}
+      <div class="party-name">Dr. {{ doctor_name }}</div>
+    {% else %}
+      <div class="party-detail">Not assigned</div>
+    {% endif %}
+    {% if appointment_date %}
+      <div class="party-detail">📅 {{ appointment_date }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ── Line Items ── -->
+<div class="section">
+  <div class="section-title">Services &amp; Products</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40%">Description</th>
+        <th>HSN/SAC</th>
+        <th class="num">Qty</th>
+        <th class="num">Rate (₹)</th>
+        <th class="num">Disc %</th>
+        <th class="num">Taxable (₹)</th>
+        <th class="num">GST %</th>
+        <th class="num">CGST (₹)</th>
+        <th class="num">SGST (₹)</th>
+        <th class="num">Total (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in line_items %}
+      <tr>
+        <td>
+          <div class="item-desc">{{ item.description }}</div>
+          {% if item.serviceCode %}<div class="item-code">{{ item.serviceCode }}</div>{% endif %}
+        </td>
+        <td>{{ item.hsn or '—' }}</td>
+        <td class="num">{{ "%.2f"|format(item.quantity) }}</td>
+        <td class="num">{{ "{:,.2f}"|format(item.unitPrice) }}</td>
+        <td class="num">{{ "%.1f"|format(item.discountPct) }}%</td>
+        <td class="num">{{ "{:,.2f}"|format(item.taxableAmt) }}</td>
+        <td class="num">{{ "%.0f"|format(item.gstPct) }}%</td>
+        <td class="num">{{ "{:,.2f}"|format(item.cgstAmt) }}</td>
+        <td class="num">{{ "{:,.2f}"|format(item.sgstAmt) }}</td>
+        <td class="num"><strong>{{ "{:,.2f}"|format(item.totalAmt) }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ── Totals ── -->
+<div class="totals-wrap">
+  <table class="totals-table">
+    <tr><td>Subtotal</td><td class="num">₹{{ "{:,.2f}"|format(subtotal) }}</td></tr>
+    {% if total_discount > 0 %}
+    <tr><td>Discount</td><td class="num">− ₹{{ "{:,.2f}"|format(total_discount) }}</td></tr>
+    {% endif %}
+    <tr><td>Taxable Amount</td><td class="num">₹{{ "{:,.2f}"|format(total_taxable) }}</td></tr>
+    <tr><td>CGST</td><td class="num">₹{{ "{:,.2f}"|format(total_cgst) }}</td></tr>
+    <tr><td>SGST</td><td class="num">₹{{ "{:,.2f}"|format(total_sgst) }}</td></tr>
+    {% if total_igst > 0 %}
+    <tr><td>IGST</td><td class="num">₹{{ "{:,.2f}"|format(total_igst) }}</td></tr>
+    {% endif %}
+    <tr class="sep"></tr>
+    <tr class="grand"><td>Grand Total</td><td class="num">₹{{ "{:,.2f}"|format(grand_total) }}</td></tr>
+    {% if amount_paid > 0 %}
+    <tr class="paid"><td>Amount Paid</td><td class="num">− ₹{{ "{:,.2f}"|format(amount_paid) }}</td></tr>
+    {% endif %}
+    {% if amount_due > 0 %}
+    <tr class="due"><td>Balance Due</td><td class="num">₹{{ "{:,.2f}"|format(amount_due) }}</td></tr>
+    {% endif %}
+  </table>
+</div>
+
+<!-- ── Payment History ── -->
+{% if payments %}
+<div class="section" style="margin-top: 20px;">
+  <div class="section-title">Payment History</div>
+  <table class="pay-table">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Mode</th>
+        <th>Reference</th>
+        <th class="num">Amount (₹)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for pay in payments %}
+      <tr>
+        <td>{{ pay.date }}</td>
+        <td><span class="pay-mode">{{ pay.mode }}</span></td>
+        <td>{{ pay.reference or '—' }}</td>
+        <td class="num">{{ "{:,.2f}"|format(pay.amount) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- ── Notes ── -->
+{% if notes %}
+<div class="notes" style="margin-top: 16px;">
+  <strong>Notes:</strong> {{ notes }}
+</div>
+{% endif %}
+{% if terms_conditions %}
+<div class="notes">
+  <strong>Terms:</strong> {{ terms_conditions }}
+</div>
+{% endif %}
+
+<!-- ── Footer ── -->
+<div class="footer">
+  <span>Generated: {{ generated_at }} · HASTA Clinic Management Platform</span>
+  <span>This is a computer-generated invoice. No signature required.</span>
+</div>
+
+</body>
+</html>

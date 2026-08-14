@@ -1,0 +1,4 @@
+email,full_name,role,password,is_active
+priya.sharma@example.com,Dr. Priya Sharma,DOCTOR,WelcomeHASTA2026,true
+ravi.kumar@example.com,Ravi Kumar,FRONT_DESK,WelcomeHASTA2026,true
+anita.patel@example.com,Anita Patel,CASHIER,WelcomeHASTA2026,true

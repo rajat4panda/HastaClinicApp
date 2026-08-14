@@ -1,0 +1,72 @@
+/* =============================================================================
+   HASTA — App shell ("Aperture")                                       S33-UI
+   Two floating panels on a neutral canvas. The canvas gutter is what makes
+   the panels read as discrete surfaces rather than as page background.
+   ============================================================================= */
+
+.shell {
+  display: flex;
+  gap: var(--shell-gutter);
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--shell-gutter);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* ── Content panel ──────────────────────────────────────────────────────── */
+
+.main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--shell-radius);
+  box-shadow: var(--shadow-card);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--color-surface);
+  border-bottom-left-radius: var(--shell-radius);
+  border-bottom-right-radius: var(--shell-radius);
+}
+
+/* ── Mobile drawer scrim ────────────────────────────────────────────────── */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgba(16, 16, 20, 0.42);
+  backdrop-filter: blur(2px);
+  animation: scrimIn 180ms var(--ease-default) both;
+}
+
+@keyframes scrimIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Small screens — panels go edge to edge, sidebar becomes a drawer ───── */
+
+@media (max-width: 900px) {
+  .shell {
+    padding: 0;
+    gap: 0;
+  }
+  .main {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .content {
+    border-radius: 0;
+  }
+}

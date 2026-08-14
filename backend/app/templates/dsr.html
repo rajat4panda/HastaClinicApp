@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Daily Sales Report — {{ report_date }}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; font-size: 11px; color: #333; padding: 24px; }
+
+  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; border-bottom: 2px solid #2E4057; padding-bottom: 12px; }
+  .brand  { font-size: 22px; font-weight: 700; color: #2E4057; }
+  .brand-sub { font-size: 11px; color: #888; margin-top: 2px; }
+  .report-title { text-align: right; }
+  .report-title h2 { font-size: 16px; color: #2E4057; }
+  .report-title .date { font-size: 13px; color: #555; margin-top: 4px; }
+  .report-title .branch { font-size: 11px; color: #888; }
+
+  .section { margin-bottom: 18px; }
+  .section-title { font-size: 12px; font-weight: 700; color: #2E4057; border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { background: #f0f4f8; text-align: left; padding: 6px 8px; font-size: 10px; color: #555; font-weight: 600; text-transform: uppercase; }
+  td { padding: 5px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .total-row td { font-weight: 700; background: #f9fafb; border-top: 1px solid #ddd; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .summary-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; }
+  .summary-card .label { font-size: 9px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .summary-card .value { font-size: 16px; font-weight: 700; color: #2E4057; margin-top: 3px; }
+  .summary-card .sub   { font-size: 9px; color: #aaa; margin-top: 2px; }
+
+  .highlight { color: #0f6e56; }
+  .warning   { color: #d97706; }
+
+  .footer { margin-top: 24px; border-top: 1px solid #ddd; padding-top: 10px; font-size: 9px; color: #aaa; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="brand">HASTA</div>
+    <div class="brand-sub">Clinic Management Platform</div>
+  </div>
+  <div class="report-title">
+    <h2>Daily Sales Report</h2>
+    <div class="date">{{ report_date_fmt }}</div>
+    <div class="branch">{{ branch_name }}</div>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="section">
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="label">Total Collected</div>
+      <div class="value highlight">₹{{ "{:,.2f}".format(total_collected) }}</div>
+      <div class="sub">{{ invoice_count }} invoices</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">GST Collected</div>
+      <div class="value">₹{{ "{:,.2f}".format(total_gst) }}</div>
+      <div class="sub">CGST + SGST + IGST</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">Appointments</div>
+      <div class="value">{{ appt_total }}</div>
+      <div class="sub">{{ appt_completed }} completed · {{ appt_noshow }} no-show</div>
+    </div>
+    <div class="summary-card">
+      <div class="label">New Patients</div>
+      <div class="value">{{ new_patients }}</div>
+      <div class="sub">Registered today</div>
+    </div>
+  </div>
+</div>
+
+<!-- Collections by Mode -->
+<div class="section">
+  <div class="section-title">Collections by Payment Mode</div>
+  <table>
+    <thead><tr>
+      <th>Mode</th>
+      <th class="num">Amount (₹)</th>
+      <th class="num">% of Total</th>
+    </tr></thead>
+    <tbody>
+    {% for mode, amount in collections.items() %}
+    {% if amount > 0 %}
+    <tr>
+      <td>{{ mode.replace("_", " ") }}</td>
+      <td class="num">{{ "{:,.2f}".format(amount) }}</td>
+      <td class="num">{{ "{:.1f}%".format(amount / total_collected * 100 if total_collected > 0 else 0) }}</td>
+    </tr>
+    {% endif %}
+    {% endfor %}
+    <tr class="total-row">
+      <td>Total</td>
+      <td class="num">{{ "{:,.2f}".format(total_collected) }}</td>
+      <td class="num">100.0%</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Invoice Summary -->
+<div class="section">
+  <div class="section-title">Invoice Summary</div>
+  <table>
+    <thead><tr>
+      <th>Description</th>
+      <th class="num">Amount (₹)</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>Subtotal (before GST)</td><td class="num">{{ "{:,.2f}".format(subtotal) }}</td></tr>
+      <tr><td>Total Discount</td><td class="num">{{ "{:,.2f}".format(discount) }}</td></tr>
+      <tr><td>CGST</td><td class="num">{{ "{:,.2f}".format(cgst) }}</td></tr>
+      <tr><td>SGST</td><td class="num">{{ "{:,.2f}".format(sgst) }}</td></tr>
+      {% if igst > 0 %}<tr><td>IGST</td><td class="num">{{ "{:,.2f}".format(igst) }}</td></tr>{% endif %}
+      <tr class="total-row"><td>Grand Total</td><td class="num">{{ "{:,.2f}".format(grand_total) }}</td></tr>
+      <tr><td>Outstanding (unpaid)</td><td class="num warning">{{ "{:,.2f}".format(outstanding) }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- GST Breakdown -->
+{% if gst_by_rate %}
+<div class="section">
+  <div class="section-title">GST Rate-wise Breakdown</div>
+  <table>
+    <thead><tr>
+      <th>GST Rate</th>
+      <th class="num">Taxable Value (₹)</th>
+      <th class="num">CGST (₹)</th>
+      <th class="num">SGST (₹)</th>
+      {% if has_igst %}<th class="num">IGST (₹)</th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for rate, vals in gst_by_rate.items() %}
+    <tr>
+      <td>{{ rate }}</td>
+      <td class="num">{{ "{:,.2f}".format(vals.taxable) }}</td>
+      <td class="num">{{ "{:,.2f}".format(vals.cgst) }}</td>
+      <td class="num">{{ "{:,.2f}".format(vals.sgst) }}</td>
+      {% if has_igst %}<td class="num">{{ "{:,.2f}".format(vals.igst) }}</td>{% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="footer">
+  <span>Generated: {{ generated_at }} · HASTA Clinic Management Platform</span>
+  <span>CONFIDENTIAL — Internal Use Only</span>
+</div>
+
+</body>
+</html>

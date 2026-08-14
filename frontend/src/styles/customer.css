@@ -1,0 +1,278 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   HASTA Customer Portal — Design tokens
+   These variables scope ONLY to .hasta-customer — they won't leak into the
+   staff dashboard. Append the contents of this file to globals.css, or import
+   it separately. It is additive, not a replacement.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.hasta-customer {
+  /* ── Palette · aliased to canonical Monsoon / Linen / Kumkum / Gold ──
+     Every existing screen that references --c-teal / --c-gold / --c-rose
+     picks up the new editorial palette automatically. The Phase 2A
+     --mon-*, --linen-*, --ink-* tokens further below remain canonical. */
+  --c-bg:          #F4F4FA;   /* soft lavender-grey canvas */
+  --c-bg-elev:    #FFFFFF;    /* elevated card surface */
+  --c-bg-sunken:  #ECECF7;    /* sunken surface / track */
+
+  --c-ink:         #16162A;   /* ink-900 */
+  --c-ink-soft:   #43435C;    /* ink-600 */
+  --c-ink-muted:  #7A7A94;    /* ink-400 */
+  --c-ink-faint:  #A6A6BE;    /* ink-300 */
+
+  --c-line:        #E6E6F2;   /* hairline */
+  --c-line-strong: #D5D5E8;
+
+  --c-teal:        #5B5BD6;   /* brand anchor — iris */
+  --c-teal-soft:  #7B7BE4;
+  --c-teal-ghost: #EEEEFC;    /* active chip wash */
+  --c-teal-ink:   #33338F;
+
+  --c-gold:        #B26A00;   /* premium accent */
+  --c-gold-ghost: #FDF3E3;
+
+  --c-rose:        #CE2C31;   /* error / cancel */
+  --c-rose-ghost: #FDECEC;
+
+  --c-amber:       #B26A00;   /* warning / balance due */
+  --c-amber-ghost: #FDF3E3;
+
+  --c-emerald:     #0E8A55;   /* success / paid */
+  --c-emerald-ghost: #E6F6EE;
+
+  /* ── Typography ──────────────────────────────────────────────────────────── */
+  --c-font-display: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --c-font-body:    'Inter', system-ui, -apple-system, sans-serif;
+
+  /* ── Elevation ───────────────────────────────────────────────────────────── */
+  --c-shadow-sm: 0 1px 2px rgba(30, 30, 70, 0.05);
+  --c-shadow-md: 0 6px 20px rgba(30, 30, 70, 0.07),
+                 0 1px 3px rgba(30, 30, 70, 0.04);
+  --c-shadow-lg: 0 16px 44px rgba(30, 30, 70, 0.11),
+                 0 2px 8px rgba(30, 30, 70, 0.05);
+
+  /* ── Radii ───────────────────────────────────────────────────────────────── */
+  --c-r-sm: 10px;
+  --c-r-md: 14px;
+  --c-r-lg: 20px;
+  --c-r-xl: 28px;
+
+  /* ── Base reset scoped to portal ─────────────────────────────────────────── */
+  font-family: var(--c-font-body);
+  color: var(--c-ink);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Display font helper — applied to hero / section headings */
+.hasta-customer .font-display {
+  font-family: var(--c-font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Paper-grain overlay retired in S33-UI — the soft-card direction reads
+   cleaner without texture. Class kept as a no-op so existing markup is safe. */
+.hasta-customer .c-grain { position: relative; }
+
+/* Native form controls get nicer defaults inside the portal */
+.hasta-customer input[type="text"],
+.hasta-customer input[type="email"],
+.hasta-customer input[type="tel"],
+.hasta-customer input[type="search"],
+.hasta-customer input[type="date"],
+.hasta-customer input[type="number"],
+.hasta-customer textarea,
+.hasta-customer select {
+  font-family: var(--c-font-body);
+  font-size: 15px;
+  color: var(--c-ink);
+  background: var(--c-bg-elev);
+  border: 1px solid var(--c-line);
+  border-radius: var(--c-r-md);
+  padding: 12px 14px;
+  width: 100%;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.hasta-customer input:focus,
+.hasta-customer textarea:focus,
+.hasta-customer select:focus {
+  outline: none;
+  border-color: var(--c-teal);
+  box-shadow: 0 0 0 3px rgba(91, 91, 214, 0.20);
+}
+.hasta-customer input::placeholder,
+.hasta-customer textarea::placeholder {
+  color: var(--c-ink-faint);
+}
+
+/* Scrollbar polish on webkit */
+.hasta-customer ::-webkit-scrollbar { width: 8px; height: 8px; }
+.hasta-customer ::-webkit-scrollbar-track { background: transparent; }
+.hasta-customer ::-webkit-scrollbar-thumb {
+  background: var(--c-line-strong);
+  border-radius: 4px;
+}
+.hasta-customer ::-webkit-scrollbar-thumb:hover { background: var(--c-ink-faint); }
+
+/* Utility — horizontal scroll without visible scrollbar (for chip rails) */
+.hasta-customer .c-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hasta-customer .c-scroll-x::-webkit-scrollbar { display: none; }
+
+/* Keyframes */
+@keyframes hasta-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes hasta-pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(91, 91, 214, 0.32); }
+  80%  { box-shadow: 0 0 0 10px rgba(91, 91, 214, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(91, 91, 214, 0); }
+}
+
+.hasta-customer .c-fade-up { animation: hasta-fade-up 360ms ease-out both; }
+.hasta-customer .c-pulse   { animation: hasta-pulse-ring 2s infinite; }
+
+/* Safe-area padding for iOS bottom-nav */
+.hasta-customer .c-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Phase 2A · Canonical design tokens
+   Appended 2026-04-19 · Design system v1.0
+   ─────────────────────────────────────────────────────────────────────────────
+
+   This block adds the canonical HASTA design system approved in Phase 2A:
+   monsoon green accent, linen surfaces, ink typography, Fraunces + Inter.
+
+   COEXISTENCE STRATEGY:
+   - Existing .hasta-customer rules (teal #0A5D54 + gold #B8935A) remain in
+     place and continue to render existing screens.
+   - New tokens are added as additional variables on .hasta-customer. They
+     DO NOT override the existing ones — they sit alongside.
+   - New Phase 2A screens reference --mon-*, --linen-*, --ink-* tokens below.
+   - Existing screens reference --c-teal, --c-gold, etc. and keep working.
+   - When an existing screen is touched, migrate it to the canonical tokens
+     in the same PR. Full migration is a Phase 2B backlog item, not a blocker.
+
+   Canonical palette source: Phase 2A Artifact 1 (Foundations).
+   ────────────────────────────────────────────────────────────────────────── */
+
+.hasta-customer {
+  /* ── Monsoon · primary accent (Phase 2A canonical) ───────────────────── */
+  --mon-50:  #F4F4FE;
+  --mon-100: #EEEEFC;
+  --mon-200: #D8D8F8;
+  --mon-300: #BABAF2;
+  --mon-400: #8F8FE6;
+  --mon-500: #6F6FDD;
+  --mon-600: #5B5BD6;
+  --mon-800: #33338F;
+  --mon-900: #262670;
+
+  /* ── Linen · surfaces ─────────────────────────────────────────────────── */
+  --linen-50:  #FFFFFF;
+  --linen-100: #F4F4FA;
+  --linen-200: #ECECF7;
+  --linen-300: #E6E6F2;
+  --linen-400: #D5D5E8;
+  --linen-500: #A6A6BE;
+  --linen-600: #7A7A94;
+  --linen-800: #43435C;
+  --linen-900: #16162A;
+
+  /* ── Ink · text & structure ───────────────────────────────────────────── */
+  --ink-50:  #F7F7FB;
+  --ink-100: #ECECF3;
+  --ink-200: #D5D5E4;
+  --ink-300: #A6A6BE;
+  --ink-400: #7A7A94;
+  --ink-500: #5C5C78;
+  --ink-600: #43435C;
+  --ink-800: #26263D;
+  --ink-900: #16162A;
+
+  /* ── Semantic (used sparingly) ────────────────────────────────────────── */
+  /* Success is green now, not the brand hue — a "paid" chip and a primary
+     button must not be the same colour. */
+  --sem-success:         #0E8A55;
+  --sem-success-subtle:  #E6F6EE;
+  --sem-success-ink:     #0B6F45;
+
+  --sem-caution:         #B26A00;
+  --sem-caution-subtle:  #FDF3E3;
+  --sem-caution-ink:     #8E5403;
+
+  --sem-attention:         #CE2C31;
+  --sem-attention-subtle:  #FDECEC;
+  --sem-attention-ink:     #A92126;
+
+  --sem-info:         #5B5BD6;
+  --sem-info-subtle:  #EEEEFC;
+  --sem-info-ink:     #33338F;
+
+  /* ── Spacing · 4px rhythm ─────────────────────────────────────────────── */
+  --sp-1: 4px;   --sp-2: 8px;    --sp-3: 12px;   --sp-4: 16px;
+  --sp-5: 24px;  --sp-6: 32px;   --sp-7: 48px;   --sp-8: 64px;
+  --sp-9: 96px;
+
+  /* ── Radius ───────────────────────────────────────────────────────────── */
+  --r-subtle:  6px;
+  --r-default: 10px;
+  --r-card:    16px;
+  --r-surface: 22px;
+  --r-pill:    9999px;
+
+  /* ── Motion · three archetypes ────────────────────────────────────────── */
+  --motion-calm-dur:         2400ms;
+  --motion-calm-ease:        cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-considered-dur:   240ms;
+  --motion-considered-ease:  cubic-bezier(0.65, 0, 0.35, 1);
+  --motion-decisive-dur:     160ms;
+  --motion-decisive-ease:    cubic-bezier(0.87, 0, 0.13, 1);
+
+  /* ── Focus ring — 3px at 12% monsoon ──────────────────────────────────── */
+  --focus-ring: 0 0 0 3px rgba(91, 91, 214, 0.20);
+}
+
+/* Canonical typography helpers — prefer these on new screens */
+.hasta-customer .font-display {
+  font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+/* Legacy alias — the italic serif display is retired; this now renders as the
+   same tight sans so existing markup keeps working. */
+.hasta-customer .font-display-italic {
+  font-family: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: -0.03em;
+}
+.hasta-customer .font-body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Type scale — each class maps to one entry in the Phase 2A scale */
+.hasta-customer .t-micro    { font: 600 10px/14px 'Inter', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+.hasta-customer .t-caption  { font: 400 13px/20px 'Inter', system-ui, sans-serif; }
+.hasta-customer .t-body     { font: 400 15px/24px 'Inter', system-ui, sans-serif; }
+.hasta-customer .t-h3       { font: 600 18px/23px 'Inter Tight', 'Inter', system-ui, sans-serif; letter-spacing: -0.02em; }
+.hasta-customer .t-h2       { font: 700 24px/28px 'Inter Tight', 'Inter', system-ui, sans-serif; letter-spacing: -0.03em; }
+.hasta-customer .t-h1       { font: 700 32px/35px 'Inter Tight', 'Inter', system-ui, sans-serif; letter-spacing: -0.035em; }
+.hasta-customer .t-display  { font: 700 42px/43px 'Inter Tight', 'Inter', system-ui, sans-serif; letter-spacing: -0.04em; }
+
+/* Honor reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .hasta-customer *,
+  .hasta-customer *::before,
+  .hasta-customer *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

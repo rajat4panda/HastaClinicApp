@@ -1,0 +1,8 @@
+# DR drill log — P1-12
+#
+# Each line = one successful drill.
+# Format: <ISO-8601 UTC timestamp> drill from=<dump> duration=<s> patients=<count>
+#
+# The first real entry is written by scripts/restore-postgres.sh --drill.
+# Phase 1 exit criterion is satisfied when this file contains at least
+# one real entry.

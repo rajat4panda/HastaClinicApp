@@ -1,0 +1,36 @@
+/* Crest Badge — semantic chip with optional dot */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: var(--weight-semibold);
+  text-transform: capitalize;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+/* Light-mode tints — token-driven so a palette change reaches badges too */
+.green  { background: var(--color-green-lt);   color: var(--color-green); }
+.amber  { background: var(--color-amber-lt);   color: var(--color-amber); }
+.red    { background: var(--color-red-lt);     color: var(--color-red); }
+.blue   { background: var(--color-primary-lt); color: var(--color-primary-ink); }
+.purple { background: var(--color-purple-lt);  color: var(--color-purple); }
+.teal   { background: var(--color-teal-lt);    color: var(--color-teal); }
+.grey   { background: var(--color-surface-3);  color: var(--color-ink-3); }
+
+/* Dark-mode tints resolve automatically — globals.css redefines the
+   --color-*-lt tokens under [data-theme="dark"] / .dark. */

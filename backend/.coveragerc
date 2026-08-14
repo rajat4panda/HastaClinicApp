@@ -1,0 +1,13 @@
+[run]
+source = app
+omit =
+    app/seed/*
+    app/migrations/*
+    tests/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    if TYPE_CHECKING:
+    raise NotImplementedError

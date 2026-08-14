@@ -1,0 +1,5 @@
+name,category_name,description,price,duration_minutes,gst_rate,deposit_type,deposit_value,is_bookable_online
+Laser Hair Removal — Underarms,Skin Treatments,Single session,1500.00,30,18,FIXED,300,true
+Laser Hair Removal — Full Face,Skin Treatments,Single session,3500.00,45,18,PERCENT,25,true
+PRP Hair Therapy — Single Session,Hair Treatments,Includes consultation,4500.00,60,18,FIXED,500,true
+Hydra Facial,Skin Treatments,Deep cleansing,3000.00,60,18,NONE,0,true

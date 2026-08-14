@@ -1,0 +1,280 @@
+/* =============================================================================
+   Crest UI primitives — Cards, Panels, KPIs                            S33-UI
+   =============================================================================
+   These are the LEGACY primitives (~25 pages consume them). Every class name
+   and every prop is preserved; only the visual treatment is rebuilt to the
+   Aperture language, so those pages inherit the new look with no edits.
+
+   The two substantive changes:
+     • KPI tone variants no longer paint a 3px top stripe and a corner glow.
+       Four tiles each with a coloured bar read as four warnings. Tone now
+       shows on the label icon only, so a tile is quiet until its number says
+       otherwise.
+     • Cards no longer lift on hover. Panels sit; only interactive tiles react.
+   ============================================================================= */
+
+/* ── KpiCard ─────────────────────────────────────────────────────────────── */
+
+.kpiCard {
+  position: relative;
+  padding: 15px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: default;
+  overflow: hidden;
+  min-width: 0;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  animation: kpiReveal 360ms var(--ease-default) both;
+}
+
+.kpiCard:nth-child(1) { animation-delay:  30ms; }
+.kpiCard:nth-child(2) { animation-delay:  60ms; }
+.kpiCard:nth-child(3) { animation-delay:  90ms; }
+.kpiCard:nth-child(4) { animation-delay: 120ms; }
+.kpiCard:nth-child(5) { animation-delay: 150ms; }
+.kpiCard:nth-child(6) { animation-delay: 180ms; }
+
+@keyframes kpiReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.kpiClickable { cursor: pointer; text-align: left; }
+.kpiClickable:hover {
+  border-color: var(--color-border-2);
+  box-shadow: var(--shadow-md);
+}
+
+/* Tone variants — carried by the label icon tile, not by a stripe. */
+.kpi_blue  .kpiLabelIcon { color: var(--color-primary); background: var(--color-primary-lt); border-color: var(--color-primary-md); }
+.kpi_green .kpiLabelIcon { color: var(--color-green);   background: var(--color-green-lt);   border-color: transparent; }
+.kpi_amber .kpiLabelIcon { color: var(--color-amber);   background: var(--color-amber-lt);   border-color: transparent; }
+.kpi_red   .kpiLabelIcon { color: var(--color-red);     background: var(--color-red-lt);     border-color: transparent; }
+
+.kpiLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: var(--weight-medium);
+  color: var(--color-ink-3);
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 7px;
+  min-width: 0;
+}
+
+.kpiLabelIcon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-4);
+  flex-shrink: 0;
+}
+
+.kpiValue {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kpiMeta     { font-size: 12px; color: var(--color-ink-4); margin-top: 7px; }
+.kpiMetaGood { font-size: 12px; color: var(--color-green); font-weight: var(--weight-semibold); margin-top: 7px; }
+.kpiMetaBad  { font-size: 12px; color: var(--color-red);   font-weight: var(--weight-semibold); margin-top: 7px; }
+.kpiMetaWarn { font-size: 12px; color: var(--color-amber); font-weight: var(--weight-semibold); margin-top: 7px; }
+
+/* ── Panel ───────────────────────────────────────────────────────────────── */
+
+.panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  animation: panelReveal 400ms var(--ease-default) both;
+  animation-delay: 140ms;
+}
+
+@keyframes panelReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* The eyebrow is a quiet classifier, not a second heading — it should not
+   compete with the panel title for attention. */
+.panelEyebrow {
+  display: block;
+  font-size: 9.5px;
+  font-weight: var(--weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--color-ink-5);
+  margin-bottom: 4px;
+}
+
+.panelTitle {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  margin: 0;
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+
+.panelSubtitle {
+  font-size: 12.5px;
+  color: var(--color-ink-4);
+  margin: 3px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.panelBody { flex: 1; min-width: 0; }
+
+/* ── PageHeader ──────────────────────────────────────────────────────────── */
+
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.pageBreadcrumb {
+  font-size: 10.5px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-5);
+  margin: 0 0 7px;
+}
+
+.pageTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink);
+  margin: 0;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.pageDesc {
+  font-size: 13px;
+  color: var(--color-ink-3);
+  margin: 7px 0 0;
+  line-height: 1.55;
+}
+
+/* ── ProgressBar ─────────────────────────────────────────────────────────── */
+
+.progressWrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progressTrack {
+  flex: 1;
+  height: 6px;
+  background: var(--color-surface-3);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow);
+}
+
+.progressLabel {
+  font-size: 12px;
+  color: var(--color-ink-3);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ── EmptyState ──────────────────────────────────────────────────────────── */
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 24px;
+  text-align: center;
+  gap: 14px;
+}
+
+.emptyDashed {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  border: 1px dashed var(--color-border-2);
+}
+
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-4);
+  flex-shrink: 0;
+}
+
+.emptyTitle {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+  margin: 0 0 5px;
+}
+
+.emptyDesc {
+  font-size: 13px;
+  color: var(--color-ink-4);
+  margin: 0;
+  max-width: 340px;
+  line-height: 1.55;
+}
+
+.emptyAction { margin-top: 14px; }

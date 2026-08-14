@@ -1,0 +1,322 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  HASTA Aesthetic Clinic Platform — Docker Compose Stack
+#  Services: postgres · redis · backend · celery_worker · celery_beat · frontend · nginx
+#
+#  Usage:
+#    docker compose up --build          # start all services
+#    docker compose up -d               # start detached
+#    docker compose logs -f backend     # tail backend logs
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL 16 ───────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: hasta_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-hasta}
+      POSTGRES_USER:     ${POSTGRES_USER:-hasta_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hasta_pass_dev}
+    ports:
+      - "15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hasta_user} -d ${POSTGRES_DB:-hasta}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hasta_net
+
+  # ── Redis 7 ─────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: hasta_redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-redis_pass_dev}
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --save 900 1
+      --save 300 10
+      --appendonly yes
+    ports:
+      - "16379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_pass_dev}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hasta_net
+
+  # ── FastAPI Backend ──────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: hasta_api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST:    redis
+      APP_ENV:       development
+      DEBUG:         "true"
+    ports:
+      - "8000:8000"
+    # P1-01: clean startup — sanity-check the migration chain has exactly one
+    # head, apply all migrations to head, then launch the API. No deletion
+    # shims, no frozen-at-018 workaround. If this command fails, the error is
+    # the truth we need to see.
+    command: >
+      sh -c '
+        set -e
+        echo "[entrypoint] checking alembic heads..."
+        heads=$$(alembic heads 2>/dev/null | grep -c "(head)" || true)
+        if [ "$$heads" -gt 1 ]; then
+          echo "[entrypoint] ERROR: multiple alembic heads detected — merge before deploying"
+          alembic heads
+          exit 1
+        fi
+        echo "[entrypoint] running alembic upgrade head..."
+        alembic upgrade head
+        echo "[entrypoint] starting uvicorn..."
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      '
+    volumes:
+      - ./backend:/app
+      - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - hasta_net
+
+  # ── Celery Worker ────────────────────────────────────────────────────────────
+  # Handles: WhatsApp reminders, Zoho sync, PDF generation, reorder alerts
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: hasta_celery
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST:    redis
+      APP_ENV:       development
+    command: >
+      celery -A app.worker.celery_app worker
+      --loglevel=info
+      --concurrency=${CELERY_CONCURRENCY:-4}
+      --queues=default,reminders,zoho_sync,pdf_gen,payments
+      --hostname=worker@%h
+      --max-tasks-per-child=200
+    volumes:
+      - ./backend:/app
+      - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.worker.celery_app inspect ping -d worker@$$HOSTNAME || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 40s
+    networks:
+      - hasta_net
+
+  # ── Celery Dispatcher ────────────────────────────────────────────────────────
+  # S34: the event dispatcher is a LONG-RUNNING task — it never returns while
+  # the worker lives. Running it on the shared worker would permanently consume
+  # one concurrency slot and, at --concurrency=1, would deadlock the default
+  # queue entirely. It therefore gets its own single-slot worker on its own
+  # queue. The cluster-wide single-flight lock in event_tasks means scaling
+  # this service to N replicas is safe: exactly one dispatcher stays live.
+  celery_dispatcher:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: hasta_dispatcher
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST:    redis
+      APP_ENV:       development
+    command: >
+      celery -A app.worker.celery_app worker
+      --loglevel=info
+      --concurrency=1
+      --queues=dispatcher
+      --hostname=dispatcher@%h
+    volumes:
+      - ./backend:/app
+      - backend_uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hasta_net
+
+  # ── Celery Beat (periodic task scheduler) ────────────────────────────────────
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: development
+    container_name: hasta_beat
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_HOST:    redis
+      APP_ENV:       development
+    command: >
+      celery -A app.worker.celery_app beat
+      --loglevel=info
+      --schedule=/tmp/celerybeat-schedule
+    volumes:
+      - ./backend:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hasta_net
+
+  # ── React Frontend (Vite dev server) ─────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: hasta_frontend
+    restart: unless-stopped
+    environment:
+      PROXY_TARGET: http://backend:8000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - hasta_net
+
+  # ── Nginx Reverse Proxy ───────────────────────────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: hasta_nginx
+    restart: on-failure
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - backend_uploads:/app/uploads:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - hasta_net
+
+  # ── Prometheus ────────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.54.0
+    container_name: hasta_prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus-rules.yml:/etc/prometheus/rules.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=30d'
+    networks:
+      - hasta_net
+
+  # ── Grafana ───────────────────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: hasta_grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - hasta_net
+
+  # ── Postgres Backup Sidecar (P1-12) ─────────────────────────────────────────
+  # Nightly pg_dump to /backups with 14-day retention.
+  # Restore:  ./scripts/restore-postgres.sh <dump-filename>
+  # Runbook:  docs/runbooks/disaster-recovery.md
+  # Phase 6 P6-05 will swap this for pgBackRest (15-min RPO + WAL archiving).
+  postgres-backup:
+    image: postgres:16-alpine
+    container_name: hasta_postgres_backup
+    restart: unless-stopped
+    environment:
+      PGHOST:     postgres
+      PGPORT:     "5432"
+      PGUSER:     ${POSTGRES_USER:-hasta_user}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-hasta_pass_dev}
+      PGDATABASE: ${POSTGRES_DB:-hasta}
+      BACKUP_HOUR_UTC:    "2"   # 02:00 UTC = 07:30 IST
+      BACKUP_RETAIN_DAYS: "14"
+    volumes:
+      - postgres_backups:/backups
+      - ./scripts/backup-postgres.sh:/usr/local/bin/backup-postgres.sh:ro
+    entrypoint: ["/bin/sh", "/usr/local/bin/backup-postgres.sh"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks:
+      - hasta_net
+
+# ── Volumes ────────────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+  postgres_backups:
+  redis_data:
+  backend_uploads:
+  prometheus_data:
+  grafana_data:
+
+# ── Networks ───────────────────────────────────────────────────────────────────
+networks:
+  hasta_net:
+    driver: bridge

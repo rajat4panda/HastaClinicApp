@@ -10,7 +10,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen }          from '@testing-library/react'
+import { render }                  from '@testing-library/react'
 import { MemoryRouter }            from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
@@ -27,11 +27,19 @@ vi.mock('@tanstack/react-query', async (importOriginal) => {
   }
 })
 
+/* S35-FIX: this dynamic import was awaited inside the (synchronous) describe
+   callback, which is not a valid await context. Hoisted to module scope, where
+   top-level await is supported under module: ESNext / target: ES2022. It must
+   stay a dynamic import so it resolves after the vi.mock factory above is
+   registered. */
+const { useCustomerAuthStore } = await import('@/customer/auth/customerAuthStore')
+const mockUseStore = vi.mocked(
+  useCustomerAuthStore as unknown as (sel: (s: unknown) => unknown) => unknown,
+)
+
 // ─── 1. CustomerHomePhase2A rendering ────────────────────────────────────────
 
 describe('CustomerHomePhase2A', () => {
-  const { useCustomerAuthStore } = await import('@/customer/auth/customerAuthStore')
-  const mockUseStore = vi.mocked(useCustomerAuthStore as unknown as (sel: (s: unknown) => unknown) => unknown)
 
   beforeEach(() => {
     // Default: authenticated with a name

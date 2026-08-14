@@ -56,8 +56,6 @@ export function BodyMapAnnotator({ annotations, onChange, readOnly = false }: Pr
   const [activeZone, setActiveZone] = useState<string | null>(null)
   const [form, setForm] = useState({ label: '', color: COLORS[0], notes: '' })
 
-  const annotatedIds = new Set(annotations.map(a => a.zone))
-
   function handleZoneClick(zoneId: string) {
     if (readOnly) return
     const existing = annotations.find(a => a.zone === zoneId)

@@ -63,7 +63,6 @@ export function ProgressTimelineChart({ patientId }: Props) {
 
   const hasData = trend.points.length > 0
   const goalWeight = trend.active_goal?.target_jsonb?.weight_kg as number | undefined
-  const goalDate   = trend.active_goal?.target_date
   const baselineWeight = trend.active_goal?.baseline_jsonb?.weight_kg as number | undefined
 
   // Chart data: parse measured_on to a sortable date string, expose

@@ -2,7 +2,7 @@
 // P4-09 — Frontend tests for the Reports page
 // Run: npm run test -- --coverage
 
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 

@@ -112,6 +112,18 @@ export default function CustomerBookingPage() {
         patient_email: state.details.email.trim() || undefined,
         notes:         state.details.notes.trim()  || undefined,
       })
+      /* S35-FIX: createBooking returns BookingOut | BookingDepositOut. This
+         legacy flow has no Razorpay step, so it cannot complete a booking that
+         demands a deposit. Narrow on the discriminant and fail loudly rather
+         than casting — a cast would drop the user on a "confirmed" screen for
+         an appointment that is still unpaid and will be swept by the slot
+         release job. The Phase2A flow at /customer/book handles deposits. */
+      if (booking.deposit_required) {
+        setSubmitError(
+          'This service requires a deposit. Please use the current booking flow to complete payment.',
+        )
+        return
+      }
       update({ booking, step: 5 })
     } catch (e: any) {
       setSubmitError(e.response?.data?.detail ?? e.message ?? 'Booking failed. Please try again.')

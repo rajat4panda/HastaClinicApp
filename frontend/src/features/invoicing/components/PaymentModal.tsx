@@ -8,10 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { AlertCircle, CreditCard, IndianRupee } from 'lucide-react';
 import { useRecordPayment } from '../hooks/useInvoicing';
 import { PAYMENT_METHOD_CONFIG, formatINR } from '../utils/invoiceUtils';

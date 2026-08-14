@@ -92,5 +92,11 @@ def generate_dsr_pdf(dsr_data: dict, branch_name: str = "HASTA Clinic") -> bytes
     }
 
     html_content = _render_html("dsr.html", context)
-    pdf_bytes    = HTML(string=html_content).write_pdf()
+    # S35-BRAND: base_url is required for WeasyPrint to resolve the relative
+    # `assets/hasta-logo.png` reference in the letterhead. Without it the image
+    # is silently dropped and the PDF renders with an empty header block —
+    # every other renderer in the codebase already passes it.
+    pdf_bytes    = HTML(
+        string=html_content, base_url=str(_TEMPLATE_DIR)
+    ).write_pdf()
     return pdf_bytes

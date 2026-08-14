@@ -36,7 +36,6 @@
  * - DashboardPage.tsx is already ~600 lines; one more inline branch
  *   makes the file harder to scan.
  */
-import * as React from 'react'
 import { TrendingDown } from 'lucide-react'
 
 import { KpiCard } from '@/components/crest'

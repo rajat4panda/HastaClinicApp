@@ -23,7 +23,7 @@ import { useState } from 'react'
 import { format, parseISO, isValid } from 'date-fns'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
-  CreditCard, Gift, Tag, Plus, Search, Loader2, Wallet,
+  CreditCard, Gift, Tag, Plus, Search, Loader2,
 } from 'lucide-react'
 import axios from '@/lib/axios'
 import {

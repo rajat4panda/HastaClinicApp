@@ -172,3 +172,20 @@ After this boots cleanly and the smoke tests pass:
 
 Then Phase 1 closes and Phase 2 (Customer App Go-Live — Razorpay,
 WhatsApp, therapist profiles) begins.
+
+## S35-BRAND — 2026-08-14
+
+- HASTA WELLNESS logo rolled out: staff login, sidebar, customer portal header
+  + login, favicons/PWA icons, and all four PDF letterheads.
+- New `components/branding/Logo.tsx` as the single source of truth (full/mark
+  variants, ink/reversed tones, native dark-mode swap via `<picture>`).
+- Fixed: `index.html` referenced a non-existent `/favicon.svg`.
+- Fixed: DSR PDF renderer had no `base_url`, silently dropping the letterhead.
+- Fixed: `react-to-print` imported but never installed; migrated to v3 API.
+- Removed unrouted public-booking frontend flow (see `_removed-S35/`).
+- **Frontend typecheck recovered: 114 src errors -> 0.** `npm run build` was
+  failing on the baseline (`skipLibCheck` was unset).
+- Only one new dependency (`react-to-print`, required by existing source).
+  `jsdom`/`@types/node` were trialled then reverted — the Docker build uses
+  `npm install --prefer-offline` against a cache mount, so newly-published
+  versions can fail to resolve (ETARGET).

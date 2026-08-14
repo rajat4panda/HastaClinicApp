@@ -1,5 +1,13 @@
 import * as React from "react";
 
+/*
+ * S35-FIX: the section primitives below previously accepted only `className`,
+ * so any `style` a caller passed was both a type error and silently dropped at
+ * runtime. They now extend HTMLAttributes and forward the rest of the props,
+ * which is what a drop-in shadcn replacement is expected to do.
+ */
+type DivProps = React.HTMLAttributes<HTMLDivElement>;
+
 function SheetFrame({
   children,
   className = "",
@@ -23,24 +31,30 @@ export function Sheet({
 export function SheetContent({
   children,
   className,
-}: React.PropsWithChildren<{ side?: "left" | "right" | "top" | "bottom"; className?: string }>) {
-  return <div className={className}>{children}</div>;
+  side: _side,
+  ...rest
+}: DivProps & { side?: "left" | "right" | "top" | "bottom" }) {
+  return <div className={className} {...rest}>{children}</div>;
 }
 
-export function SheetHeader({ children, className }: React.PropsWithChildren<{ className?: string }>) {
-  return <div className={`border-b p-4 ${className ?? ""}`}>{children}</div>;
+export function SheetHeader({ children, className, ...rest }: DivProps) {
+  return <div className={`border-b p-4 ${className ?? ""}`} {...rest}>{children}</div>;
 }
 
-export function SheetTitle({ children, className }: React.PropsWithChildren<{ className?: string }>) {
-  return <h2 className={`text-lg font-semibold ${className ?? ""}`}>{children}</h2>;
+export function SheetTitle({
+  children, className, ...rest
+}: React.HTMLAttributes<HTMLHeadingElement>) {
+  return <h2 className={`text-lg font-semibold ${className ?? ""}`} {...rest}>{children}</h2>;
 }
 
-export function SheetDescription({ children, className }: React.PropsWithChildren<{ className?: string }>) {
-  return <p className={`mt-1 text-sm text-slate-600 ${className ?? ""}`}>{children}</p>;
+export function SheetDescription({
+  children, className, ...rest
+}: React.HTMLAttributes<HTMLParagraphElement>) {
+  return <p className={`mt-1 text-sm text-slate-600 ${className ?? ""}`} {...rest}>{children}</p>;
 }
 
-export function SheetFooter({ children, className }: React.PropsWithChildren<{ className?: string }>) {
-  return <div className={`border-t p-4 ${className ?? ""}`}>{children}</div>;
+export function SheetFooter({ children, className, ...rest }: DivProps) {
+  return <div className={`border-t p-4 ${className ?? ""}`} {...rest}>{children}</div>;
 }
 
 export function SheetTrigger({

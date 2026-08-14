@@ -2,12 +2,12 @@
  * AccountingPage — Step 14
  * Four tabs: DSR (daily), P&L, GST Summary, Journal Entries.
  */
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { format, subMonths, startOfMonth, endOfMonth } from 'date-fns'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   BarChart3, FileText, Receipt, BookOpen, Download,
-  Plus, X, Loader2, TrendingUp, TrendingDown, CheckCircle, XCircle,
+  Plus, X, Loader2, CheckCircle, XCircle,
 } from 'lucide-react'
 import axios from '@/lib/axios'
 import { Button } from '@/components/ui/button'
@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table'

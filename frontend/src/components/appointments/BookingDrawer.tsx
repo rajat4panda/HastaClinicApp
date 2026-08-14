@@ -10,7 +10,7 @@
  */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { format } from 'date-fns'
-import { CalendarDays, Clock, UserPlus } from 'lucide-react'
+import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -18,7 +18,6 @@ import { z } from 'zod'
 import { useBookAppointment, type BookingPayload } from '@/api/appointments'
 import { usePatients } from '@/api/patients'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Dialog, DialogContent, DialogDescription,
@@ -35,7 +34,6 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 

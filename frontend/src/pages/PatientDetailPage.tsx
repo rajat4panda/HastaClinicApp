@@ -828,11 +828,17 @@ function MedicalTab({
                 e.currentTarget.style.borderColor = 'var(--mon-500)'
                 e.currentTarget.style.boxShadow = '0 0 0 3px rgba(46,79,61,0.14)'
               }}
+              /* S35-FIX: the register() spread used to sit AFTER onBlur, so
+                 react-hook-form's own blur handler silently replaced this one
+                 and the focus ring never cleared. Spread first, then compose:
+                 RHF's handler runs (validation / touched state), then the
+                 style reset. */
+              {...form.register(f.name)}
               onBlur={(e) => {
+                void form.register(f.name).onBlur(e)
                 e.currentTarget.style.borderColor = 'var(--linen-300)'
                 e.currentTarget.style.boxShadow = 'none'
               }}
-              {...form.register(f.name)}
             />
             <p className="mt-1.5" style={{ fontSize: '11px', color: 'var(--ink-400)' }}>{f.hint}</p>
           </div>
@@ -857,11 +863,14 @@ function MedicalTab({
               e.currentTarget.style.borderColor = 'var(--mon-500)'
               e.currentTarget.style.boxShadow = '0 0 0 3px rgba(46,79,61,0.14)'
             }}
+            /* S35-FIX: see note above — spread must precede the composed
+               onBlur or RHF overwrites the style reset. */
+            {...form.register('notes')}
             onBlur={(e) => {
+              void form.register('notes').onBlur(e)
               e.currentTarget.style.borderColor = 'var(--linen-300)'
               e.currentTarget.style.boxShadow = 'none'
             }}
-            {...form.register('notes')}
           />
         </div>
 

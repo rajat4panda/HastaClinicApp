@@ -30,7 +30,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Layers, Tag, Plus, Pencil, Check, X, Loader2, Search,
   Clock, Coins, Globe, ShieldCheck, Archive, ImageIcon,
-  Trash2, AlertTriangle, ChevronRight, Filter, Package,
+  Trash2, AlertTriangle, Filter, Package,
 } from 'lucide-react'
 import axios from '@/lib/axios'
 import { useAuthStore, selectActiveBranch } from '@/stores/authStore'
@@ -1020,20 +1020,22 @@ function ServiceDialog({
             borderBottom: '1px solid var(--linen-300)',
           }}
         >
-          <DialogTitle asChild>
-            <h2
-              className="m-0"
-              style={{
+          {/* S35-FIX: DialogTitle already renders an <h2>. This previously
+              used asChild (which this local dialog.tsx does not implement, so
+              it was a type error) and briefly became a nested <h2> in <h2>.
+              The inner element's styling is merged up instead. */}
+          <DialogTitle
+            className="m-0"
+            style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: '22px',
                 fontWeight: 400,
                 color: 'var(--ink-900)',
                 letterSpacing: '-0.015em',
                 lineHeight: 1.2,
-              }}
-            >
-              {mode === 'edit' ? 'Edit service' : 'New service'}
-            </h2>
+            }}
+          >
+            {mode === 'edit' ? 'Edit service' : 'New service'}
           </DialogTitle>
           <p
             className="mt-1"
@@ -1461,20 +1463,22 @@ function CategoryDialog({
             borderBottom: '1px solid var(--linen-300)',
           }}
         >
-          <DialogTitle asChild>
-            <h2
-              className="m-0"
-              style={{
+          {/* S35-FIX: DialogTitle already renders an <h2>. This previously
+              used asChild (which this local dialog.tsx does not implement, so
+              it was a type error) and briefly became a nested <h2> in <h2>.
+              The inner element's styling is merged up instead. */}
+          <DialogTitle
+            className="m-0"
+            style={{
                 fontFamily: 'var(--font-display)',
                 fontSize: '22px',
                 fontWeight: 400,
                 color: 'var(--ink-900)',
                 letterSpacing: '-0.015em',
                 lineHeight: 1.2,
-              }}
-            >
-              {mode === 'edit' ? 'Edit category' : 'New category'}
-            </h2>
+            }}
+          >
+            {mode === 'edit' ? 'Edit category' : 'New category'}
           </DialogTitle>
           <p
             className="mt-1"

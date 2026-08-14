@@ -27,7 +27,6 @@ import {
 } from 'lucide-react'
 import axios from '@/lib/axios'
 import { toast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
 import { BodyMapAnnotator, type BodyMapZone } from './BodyMapAnnotator'
 import { PhotoUploadPanel } from './PhotoUploadPanel'
 

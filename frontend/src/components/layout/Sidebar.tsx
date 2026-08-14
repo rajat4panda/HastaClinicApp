@@ -34,6 +34,7 @@ import {
   PieChart, Send, Sparkles,
   FileText, Crown, Settings as SettingsIcon,
 } from 'lucide-react'
+import { Logo }         from '@/components/branding'
 import { useUiStore }   from '@/stores/uiStore'
 import { useAuthStore } from '@/stores/authStore'
 import api              from '@/lib/axios'
@@ -167,21 +168,6 @@ interface RailSummary {
   low_stock_alerts: number
 }
 
-/** Wordmark glyph — an aperture iris, four blades around an open centre. */
-function LogoGlyph() {
-  return (
-    <svg className={styles.logoGlyph} viewBox="0 0 24 24" fill="none" aria-hidden focusable="false">
-      <path
-        d="M12 2 L22 12 L12 22 L2 12 Z"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="12" r="3.1" fill="currentColor" />
-    </svg>
-  )
-}
-
 // ── Component ─────────────────────────────────────────────────────────────────
 interface SidebarProps {
   /** True when the viewport is phone-sized; the rail becomes an overlay drawer. */
@@ -249,10 +235,11 @@ export function Sidebar({ mobile = false }: SidebarProps) {
       {/* ── Brand + collapse ─────────────────────────────────────────────── */}
       <div className={styles.brandBlock}>
         <div className={styles.logoRow}>
-          <div className={styles.logoMark}><LogoGlyph /></div>
-          {!collapsed && (
+          {collapsed ? (
+            <Logo variant="mark" size="xs" alt="HASTA Wellness" />
+          ) : (
             <div className={styles.logoText}>
-              <div className={styles.logoName}>Hasta</div>
+              <Logo variant="full" size="xs" />
               <div className={styles.logoSub}>Clinic operations</div>
             </div>
           )}

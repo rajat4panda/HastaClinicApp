@@ -15,6 +15,7 @@ import axios from 'axios'
 import { useCustomerAuthStore } from '@/customer/auth/customerAuthStore'
 import type { CustomerAuthResponse, SendOTPRequest, VerifyOTPRequest } from '@/customer/types'
 import { ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react'
+import { Logo } from '@/components/branding'
 
 type Step = 'phone' | 'otp'
 
@@ -98,43 +99,21 @@ export default function CustomerLoginPage() {
     >
       <div className="w-full max-w-md">
         {/* ── Brand mark ─────────────────────────────────────────────── */}
-        <div className="flex items-center gap-3 mb-10">
-          <div
-            className="w-10 h-10 rounded-[10px] flex items-center justify-center"
+        <div className="mb-10">
+          <Logo variant="full" size="md" />
+          <p
+            className="mt-2.5"
             style={{
-              background: 'var(--mon-700)',
-              color: '#fff',
-              fontSize: '17px',
-              fontWeight: 600,
-              letterSpacing: '-0.01em',
+              fontSize: '10px',
+              color: 'var(--ink-400)',
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+              fontWeight: 500,
+              paddingLeft: '2px',
             }}
           >
-            H
-          </div>
-          <div className="leading-none">
-            <p
-              style={{
-                fontSize: '16px',
-                fontWeight: 600,
-                color: 'var(--ink-900)',
-                letterSpacing: '-0.01em',
-              }}
-            >
-              HASTA
-            </p>
-            <p
-              className="mt-1.5"
-              style={{
-                fontSize: '10px',
-                color: 'var(--ink-400)',
-                letterSpacing: '0.16em',
-                textTransform: 'uppercase',
-                fontWeight: 500,
-              }}
-            >
-              Patient Portal
-            </p>
-          </div>
+            Patient Portal
+          </p>
         </div>
 
         {/* ── Card ──────────────────────────────────────────────────── */}

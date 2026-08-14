@@ -210,7 +210,11 @@ function FieldRow({
   value:        string
   placeholder?: string
   type?:        string
-  onSave:       (v: string) => Promise<void>
+  /* S35-FIX: widened from Promise<void>. Handlers pass TanStack's
+     mutateAsync, which resolves to the updated entity; the awaiting
+     code discards it. Promise<unknown> states that contract without
+     forcing a void-cast at every call site. */
+  onSave:       (v: string) => Promise<unknown>
   isLast?:      boolean
   saveCta:      string
   savingCta:    string
@@ -352,7 +356,7 @@ function SelectRow({
   label:   string
   value:   string
   options: { label: string; value: string }[]
-  onSave:  (v: string) => Promise<void>
+  onSave:  (v: string) => Promise<unknown>
   isLast?: boolean
   notSetLabel: string
   selectPlaceholder: string
@@ -429,7 +433,7 @@ function TagListEditor({
 }: {
   label:       string
   items:       string[]
-  onSave:      (items: string[]) => Promise<void>
+  onSave:      (items: string[]) => Promise<unknown>
   placeholder: string
   emptyLabel:  string
   addLabel:    string
@@ -576,7 +580,7 @@ function ToggleRow({
   label:        string
   description?: string
   value:        boolean
-  onToggle:     (v: boolean) => Promise<void>
+  onToggle:     (v: boolean) => Promise<unknown>
   isLast?:      boolean
 }) {
   const [saving, setSaving] = useState(false)

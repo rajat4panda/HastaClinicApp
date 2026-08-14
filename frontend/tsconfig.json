@@ -13,6 +13,12 @@
     "resolveJsonModule": true,
     "isolatedModules":  true,
     "noEmit":           true,
+    /* S35-FIX: skipLibCheck was unset, so `tsc --noEmit` (which `npm run
+       build` runs before vite) typechecked every .d.ts in node_modules and
+       failed on vite/vitest/rollup declarations that reference Node globals.
+       This is the standard Vite/React setting and is required for the build
+       script to complete. It is sufficient on its own — no @types/node needed. */
+    "skipLibCheck":     true,
     "baseUrl":          ".",
     "paths": {
       "@/*": ["./src/*"]

@@ -9,7 +9,7 @@ import {
   AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import {
-  Printer, CheckCircle2, XCircle, CreditCard, IndianRupee,
+  Printer, CheckCircle2, XCircle, CreditCard,
 } from 'lucide-react';
 import {
   useFinalizeInvoice,
@@ -222,7 +222,10 @@ export default function InvoiceDetailView({ invoice }: Props) {
   const { mutate: finalize, isPending: finalizing } = useFinalizeInvoice(invoice.invoiceId);
   const { mutate: cancel, isPending: cancelling }   = useCancelInvoice(invoice.invoiceId);
 
-  const handlePrint = useReactToPrint({ content: () => printRef.current });
+  /* S35-FIX: react-to-print v3 replaced the `content` callback with a
+     `contentRef`. The package was also missing from package.json entirely —
+     it is now pinned there. */
+  const handlePrint = useReactToPrint({ contentRef: printRef });
 
   const statusCfg = INVOICE_STATUS_CONFIG[invoice.status];
 
@@ -289,7 +292,7 @@ export default function InvoiceDetailView({ invoice }: Props) {
           <AlertDialogFooter>
             <AlertDialogCancel>Keep Invoice</AlertDialogCancel>
             <AlertDialogAction className="bg-red-600 hover:bg-red-700"
-              onClick={() => { cancel(); setShowCancel(false); }}>
+              onClick={() => { cancel(undefined); setShowCancel(false); }}>
               Yes, Cancel Invoice
             </AlertDialogAction>
           </AlertDialogFooter>

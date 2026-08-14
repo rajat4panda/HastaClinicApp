@@ -33,12 +33,18 @@ import {
   LogOut,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { Logo } from '@/components/branding'
 
 // ── Nav structure ─────────────────────────────────────────────────────────────
 interface NavItem {
   to:    string
   label: string
-  icon:  React.ComponentType<{ size?: number; strokeWidth?: number }>
+  /* S35-FIX: was a hand-rolled ComponentType<{size,strokeWidth}>, which
+     lucide's ForwardRefExoticComponent is not assignable to (it carries a
+     ref and the full LucideProps surface). LucideIcon is the type the
+     library exports for exactly this. */
+  icon:  LucideIcon
 }
 
 const NAV: NavItem[] = [
@@ -268,38 +274,18 @@ function DesktopSidebar() {
           borderBottom: '1px solid var(--color-border)',
         }}
       >
-        <div
-          className="w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0"
-          style={{
-            background: 'var(--mon-700)',
-            color: '#fff',
-            fontSize: '14px',
-            fontWeight: 600,
-            letterSpacing: '-0.01em',
-          }}
-        >
-          H
-        </div>
+        {/* S35-BRAND: the "H" initial tile is replaced by the real lockup. */}
         <div className="leading-none min-w-0">
+          <Logo variant="full" size="xs" />
           <p
-            className="truncate"
-            style={{
-              fontSize: '14px',
-              fontWeight: 600,
-              color: 'var(--ink-900)',
-              letterSpacing: '-0.005em',
-            }}
-          >
-            HASTA
-          </p>
-          <p
-            className="mt-1 truncate"
+            className="mt-1.5 truncate"
             style={{
               fontSize: '10px',
               color: 'var(--ink-400)',
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
               fontWeight: 500,
+              paddingLeft: '2px',
             }}
           >
             Patient Portal

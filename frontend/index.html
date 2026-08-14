@@ -2,11 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      S35-BRAND. The previous <link> pointed at /favicon.svg, which was never
+      present in public/ — every tab fell back to the browser's default glyph.
+      Icons below are derived from the HASTA WELLNESS mark.
+    -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#FAF8F5" />
-    <meta name="description" content="HASTA Aesthetic Clinic — patient portal" />
-    <title>HASTA Clinic</title>
+    <meta name="description" content="HASTA Wellness — aesthetic clinic platform" />
+    <meta name="application-name" content="HASTA Wellness" />
+    <meta name="apple-mobile-web-app-title" content="HASTA" />
+    <title>HASTA Wellness</title>
+
+    <!-- Open Graph — controls the card shown when a quote or booking link is
+         pasted into WhatsApp, which is the main share surface for this app. -->
+    <meta property="og:title" content="HASTA Wellness" />
+    <meta property="og:description" content="Aesthetic clinic platform" />
+    <meta property="og:image" content="/icon-512.png" />
+    <meta property="og:type" content="website" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

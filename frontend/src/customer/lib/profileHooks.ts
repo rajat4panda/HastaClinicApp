@@ -88,7 +88,7 @@ export function useUploadProfilePicture() {
       )
       return data
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       qc.invalidateQueries({ queryKey: PROFILE_KEY })
     },
   })

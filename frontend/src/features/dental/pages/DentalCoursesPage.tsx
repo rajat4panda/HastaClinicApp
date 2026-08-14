@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useDentalCourses, useCreateDentalCourse, useUpdateDentalCourseStatus, useUpdateDentalMilestone } from '../hooks';
-import type { DentalCourse, DentalCourseStatus } from '../types';
+import type { DentalCourseStatus } from '../types';
 
 const statusOptions: DentalCourseStatus[] = ['PLANNED', 'ACTIVE', 'COMPLETED', 'ON_HOLD', 'CANCELLED'];
 

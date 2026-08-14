@@ -6,7 +6,6 @@
  *   • Inter 600 tier name and stat values (was Fraunces italic)
  *   • "Membership" eyebrow uses Crest blue (was monsoon green)
  */
-import * as React from 'react'
 
 import { Badge, Card } from '@/customer/components/ui'
 import { daysUntil, expiryTone } from './PackageCard'
@@ -61,7 +60,7 @@ export function MembershipCard({ membership }: Props) {
         </div>
 
         {tone !== 'neutral' && (
-          <Badge tone="caution" size="sm">
+          <Badge variant="warning" size="sm">
             Renews in {days} day{days === 1 ? '' : 's'}
           </Badge>
         )}

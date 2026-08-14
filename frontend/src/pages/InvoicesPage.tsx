@@ -320,7 +320,7 @@ export default function InvoicesPage() {
               draftTotals={draftTotals}
               onCreate={createNewInvoice}
               createPending={createInvoice.isPending}
-              onRowClick={(id) => navigate(`/invoices?invoiceId=${id}`)}
+              onRowClick={(id: string) => navigate(`/invoices?invoiceId=${id}`)}
             />
           ) : invoice ? (
             <DetailMode

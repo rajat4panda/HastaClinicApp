@@ -52,46 +52,20 @@
   min-height: 34px;
 }
 
-/* The mark is the one place the accent runs at full strength in the chrome. */
-.logoMark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(150deg, var(--color-primary) 0%, var(--color-primary-dk) 100%);
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(var(--color-primary-rgb), 0.42),
-              inset 0 1px 0 rgba(255, 255, 255, 0.24);
-}
-
-.logoGlyph {
-  width: 13px;
-  height: 13px;
-  display: block;
-}
-
+/* S35-BRAND: the tinted disc + aperture glyph is retired. The real logo is
+   already a finished lockup — wrapping it in a coloured tile would fight the
+   artwork's own circular mark, so it sits directly on the rail surface. */
 .logoText { min-width: 0; overflow: hidden; }
-
-.logoName {
-  font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: var(--weight-bold);
-  color: var(--color-ink);
-  letter-spacing: -0.028em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.15;
-}
 
 .logoSub {
   font-size: 10.5px;
   color: var(--color-ink-4);
   white-space: nowrap;
-  margin-top: 1px;
-  letter-spacing: 0;
+  margin-top: 3px;
+  letter-spacing: 0.01em;
+  /* Optically aligns the descriptor with the wordmark's left edge rather than
+     the circular mark's — the artwork carries ~35% leading mark width. */
+  padding-left: 2px;
 }
 
 /* Collapse control now lives beside the brand, matching the reference. */

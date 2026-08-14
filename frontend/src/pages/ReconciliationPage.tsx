@@ -36,7 +36,6 @@ import {
   useReconciliationHistory,
 } from '@/api/invoices'
 import { toast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -181,7 +180,7 @@ export default function ReconciliationPage() {
             {/* Closure status pill */}
             <ClosureStatusPill
               reconciled={reconciled}
-              closureStatus={summary.data?.closureStatus}
+              closureStatus={summary.data?.closureStatus ?? undefined}
             />
 
             {/* Date picker */}

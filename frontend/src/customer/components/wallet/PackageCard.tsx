@@ -12,7 +12,6 @@
  *   • Progress bar uses Crest blue (was warm mon-400/500)
  *   • Track uses --color-border slate
  */
-import * as React from 'react'
 
 import { Badge, Card } from '@/customer/components/ui'
 import type { WalletPackage } from '@/customer/types/wallet'
@@ -92,7 +91,7 @@ export function PackageCard({ pkg, onClick }: Props) {
         </div>
 
         {tone !== 'neutral' && (
-          <Badge tone="caution" size="sm">
+          <Badge variant="warning" size="sm">
             Expires in {days} day{days === 1 ? '' : 's'}
           </Badge>
         )}

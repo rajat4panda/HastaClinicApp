@@ -298,7 +298,10 @@ export function WeekCalendar({
 // ────────────────────────────────────────────────────────────────────────────
 
 function DayColumn({
-  date, dateStr, appts, isToday, onSelect, onEmptyClick,
+  /* S35-FIX: `date` / `dateStr` are still part of the prop contract and are
+     passed by the grid, but this column renders purely from `appts`. Removed
+     from the destructure rather than the type. */
+  appts, isToday, onSelect, onEmptyClick,
 }: {
   date: Date
   dateStr: string

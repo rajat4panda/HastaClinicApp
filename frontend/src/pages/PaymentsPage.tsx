@@ -37,7 +37,6 @@ import {
   type PaymentMethod, type PaymentSplitRequest,
 } from '@/api/invoices'
 import { toast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
 
 // ── Config ───────────────────────────────────────────────────────────────────
 

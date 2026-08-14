@@ -22,7 +22,7 @@
 import { useMemo, useState } from 'react'
 import {
   Package2, Sparkles, TicketCheck, RefreshCcw, Plus, Trash2,
-  Layers3, IndianRupee, CheckCircle2, Loader2, Calendar, Receipt,
+  Layers3, IndianRupee, CheckCircle2, Loader2, Calendar,
   User as UserIcon,
 } from 'lucide-react'
 import {
@@ -33,7 +33,6 @@ import {
   useConsumePackageSession,
 } from '../hooks'
 import type { PackageCategory, PackageStatus, PatientPackage } from '../types'
-import { cn } from '@/lib/utils'
 
 const CATEGORIES: PackageCategory[] = ['SKIN', 'HAIR', 'DENTAL', 'AESTHETIC', 'WELLNESS']
 

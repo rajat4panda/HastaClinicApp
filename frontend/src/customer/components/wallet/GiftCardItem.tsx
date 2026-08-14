@@ -6,7 +6,6 @@
  *   • Balance is Inter 600 (was Fraunces italic)
  *   • Border + tone colors use slate / amber tokens
  */
-import * as React from 'react'
 
 import { daysUntil, expiryTone } from './PackageCard'
 import type { WalletGiftCard } from '@/customer/types/wallet'

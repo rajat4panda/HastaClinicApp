@@ -58,7 +58,6 @@ import TreatmentPlanEditor from '../components/TreatmentPlanEditor'
 import DentalSittingPanel from '../components/DentalSittingPanel'
 import { useCreateInvoiceFromEncounter } from '@/api/invoices'
 import { toast } from '@/hooks/use-toast'
-import { cn } from '@/lib/utils'
 
 // ── Tint helpers ─────────────────────────────────────────────────────────────
 
@@ -119,13 +118,19 @@ function calcAge(dob?: string | null): string {
 function LeftRail({ encounter }: { encounter: EncounterResponse }) {
   const { data: patient } = usePatient(encounter.patientId, { staleTime: 60_000 })
 
-  const medHistoryGroups = patient?.medical_history
-    ? ([
-        ['Allergies',   patient.medical_history.allergies,   'kumkum'] as const,
-        ['Conditions',  patient.medical_history.conditions,  'gold']   as const,
-        ['Medications', patient.medical_history.medications, 'monsoon'] as const,
-      ])
-    : []
+  /* S35-FIX: annotated as `unknown` in the value slot. MedicalHistory types
+     these as string[], which narrowed the else-branch below to `never` and
+     made `.trim()`/`.split()` type errors. The guard is deliberate — this JSONB
+     column has historically held comma-joined strings on older rows — so the
+     fix is to widen the tuple rather than delete the defensive branch. */
+  const medHistoryGroups: ReadonlyArray<readonly [string, unknown, string]> =
+    patient?.medical_history
+      ? ([
+          ['Allergies',   patient.medical_history.allergies,   'kumkum'] as const,
+          ['Conditions',  patient.medical_history.conditions,  'gold']   as const,
+          ['Medications', patient.medical_history.medications, 'monsoon'] as const,
+        ])
+      : []
 
   return (
     <aside className="space-y-4">

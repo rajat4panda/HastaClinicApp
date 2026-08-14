@@ -31,7 +31,7 @@ import { addDays, format, startOfMonth, endOfMonth, subMonths } from 'date-fns'
 import {
   FileText, FileSpreadsheet, FileDown, Download, CalendarDays,
   Loader2, CheckCircle2, AlertTriangle, BellRing, ArrowRight,
-  Coins, Archive, Settings2, Package2, CalendarCog, Users,
+  Coins, Archive, Package2, CalendarCog, Users,
 } from 'lucide-react'
 import { useDownloadReport, useScheduledDeliveries } from '@/hooks/useReports'
 import { ReportScheduleDrawer } from '@/components/reports/ReportScheduleDrawer'

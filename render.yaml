@@ -13,7 +13,8 @@
 #       (there are none required to boot — see the notes near STORAGE_BACKEND
 #       and the Zoho/WABA/Razorpay section below for optional ones).
 #    4. First deploy runs `alembic upgrade head` automatically before the API
-#       starts (via preDeployCommand).
+#       starts (chained into dockerCommand — free-tier services can't use
+#       preDeployCommand).
 #
 #  KNOWN SIMPLIFICATIONS vs. local docker-compose (read before relying on this
 #  for anything beyond a first test deploy):
@@ -67,9 +68,10 @@ services:
     dockerfilePath: backend/Dockerfile
     dockerContext: backend
     healthCheckPath: /health
-    # Runs once before each deploy, with the same env vars as the service.
-    preDeployCommand: sh render/entrypoint.sh alembic upgrade head
-    dockerCommand: sh render/entrypoint.sh uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --access-log --log-level info
+    # Free-tier web services don't support preDeployCommand, so the
+    # migration is chained here instead — same effect (migrate, then serve;
+    # a failed migration stops the deploy since uvicorn never starts).
+    dockerCommand: sh render/entrypoint.sh sh -c "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --access-log --log-level info"
     envVars:
       - fromGroup: hasta-secrets
       - key: DATABASE_URL

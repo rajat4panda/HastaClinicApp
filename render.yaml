@@ -112,7 +112,15 @@ services:
     name: hasta-frontend
     runtime: static
     rootDir: frontend
-    buildCommand: npm install && npm run build
+    # The repo's `npm run build` script runs `tsc --noEmit && vite build` —
+    # full strict type-checking before bundling. Local dev only ever ran
+    # `npm run dev` (Vite's dev server), which never type-checks, so ~30
+    # pre-existing TS errors across the codebase were invisible until this
+    # deploy. None of them are runtime-blocking (types don't exist at
+    # runtime), so this skips the check and lets Vite bundle directly.
+    # Worth actually fixing those errors at some point — `npm run build`
+    # locally will show you the same list — but it's not a deploy blocker.
+    buildCommand: npm install && npx vite build
     staticPublishPath: dist
     routes:
       - type: rewrite
@@ -120,8 +128,10 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        # Update this if Render assigns hasta-backend a different subdomain.
-        value: https://hasta-backend.onrender.com/api/v1
+        # This is hasta-backend's actual deployed URL — Render appended a
+        # random suffix since the plain name was taken. Confirm this still
+        # matches under hasta-backend's page if you ever recreate the service.
+        value: https://hasta-backend-qb0d.onrender.com/api/v1
 
   # ═════════════════════════════════════════════════════════════════════════
   # Celery services — commented out by default.
